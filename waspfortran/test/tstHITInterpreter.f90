@@ -1,17 +1,14 @@
 
 !
 program hitinterpreter
-    use HITInterpreter_M;
+    USE HITInterpreter_M, ONLY: DefaultHITInterpreter
     implicit none
     call testInterpreter()
     contains
 
 subroutine testInterpreter()
-    type(SON) :: parser;
-    type(SONNode) :: document;
-    type(SONNode) :: aNode;
-    type(SONNode) :: idNode;
-    type(SONNodeList) :: children;
+    type(DefaultHITInterpreter) :: parser;
+
     integer :: nodeId
     call parser%initialize();
 
