@@ -16,5 +16,6 @@ TRIBITS_PACKAGE_DEFINE_DEPENDENCIES(
      dakota waspdakota PT OPTIONAL          
      mcnpi  waspmcnpi PT  OPTIONAL
      utils wasputils   PT OPTIONAL
+     fortran waspfortran PT OPTIONAL
      py wasppy         PT OPTIONAL
 )

@@ -1,0 +1,13 @@
+
+<generate name="HITInterpreter">
+    <include_relative name="wasphit/HITInterpreter.h"/>
+    <using_namespace name="wasp"/>
+    <class name="DefaultHITInterpreter" >
+        <method name="parseFile" return_type="bool">
+            <param name="fileName" type="char*"/>
+        </method>
+        <method name="parseString" return_type="bool">
+            <param name="data" type="char*"/>
+        </method>
+    </class>
+</generate>
