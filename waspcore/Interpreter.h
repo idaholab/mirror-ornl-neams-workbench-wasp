@@ -707,6 +707,15 @@ class WASP_PUBLIC Interpreter : public AbstractInterpreter
                        size_t        m_start_line   = 1u,
                        size_t        m_start_column = 1u) = 0;
 
+    /**
+     * @brief convenience function
+     */
+    bool parseString(const std::string& data)
+    {
+        std::istringstream str(data);
+        return this->parse(str);
+    }
+
     virtual bool parseFile(const std::string& filename, size_t line = 1)
     {
         (void) filename; // suppress unused variable warning
