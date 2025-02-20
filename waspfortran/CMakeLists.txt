@@ -23,7 +23,7 @@ FILE(GLOB HEADERS *.h
 # Interface files
 SET(SOURCES
   HITInterpreterInterface.cpp
-
+  DiagnosticInterface.cpp
 )
 
 install(FILES ${HEADERS}
@@ -52,6 +52,8 @@ INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR})
 SET(FSOURCE
   HITInterpreter_I.f90
   HITInterpreter_M.f90
+  Diagnostic_I.f90
+  Diagnostic_M.f90
 )
 
 TRIBITS_ADD_LIBRARY(waspfortran
