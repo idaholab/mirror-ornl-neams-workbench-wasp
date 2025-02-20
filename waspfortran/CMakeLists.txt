@@ -7,6 +7,7 @@
 ##---------------------------------------------------------------------------##
 ## CMAKE for waspfortran
 ##---------------------------------------------------------------------------##
+include(WaspAddCompilerFlags)
 
 TRIBITS_SUBPACKAGE(fortran)
 enable_language(Fortran)
@@ -30,7 +31,12 @@ install(FILES ${HEADERS}
 )
 
 list(APPEND SOURCES ${SOURCES})
-
+#
+# Supplement compiler flags
+#
+WASP_ADD_Fortran_FLAGS(
+  -ffree-line-length-none
+  )
 ##---------------------------------------------------------------------------##
 ## PACKAGE TARGETS AND INSTALL
 ##---------------------------------------------------------------------------##
