@@ -1,6 +1,7 @@
 
 <generate name="HITInterpreter">
     <include_relative name="wasphit/HITInterpreter.h"/>
+    <include_relative name="waspcore/decl.h"/>
     <using_namespace name="wasp"/>
     <class name="DefaultHITInterpreter" >
         <method name="parseFile" return_type="bool">
