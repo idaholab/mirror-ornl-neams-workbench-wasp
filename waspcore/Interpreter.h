@@ -313,6 +313,7 @@ class WASP_PUBLIC AbstractInterpreter
      * @return TreeNodeView view into the document parse tree
      */
     virtual NodeView root() const = 0;
+    virtual size_t root_index() const = 0;
 
     /**
      * Obtain a new error diagnostic to populate
@@ -687,6 +688,7 @@ class WASP_PUBLIC Interpreter : public AbstractInterpreter
      * @return TreeNodeView view into the document parse tree
      */
     NodeView root() const;
+    virtual size_t root_index() const {return m_root_index;}
 
     /**
      * @brief node_at acquire the node at the given index in the pool
