@@ -7,7 +7,7 @@
     <class name="DiagnosticVector">
         <method name="size" return_type="size_t"/>
         <method name="empty" return_type="bool"/>
-        <method name="at" return_type="Diagnostic*">
+        <method name="at" return_type="Diagnostic" ctype="&amp;">
             <param name="index" type="size_t" offset="-1"/>
         </method>
     </class>

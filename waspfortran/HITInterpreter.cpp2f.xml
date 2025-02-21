@@ -12,10 +12,9 @@
         <method name="parseString" return_type="bool">
             <param name="data" type="char*"/>
         </method>
-        <!-- <method name="root" return_type="size_t"/> -->
+        <method name="root_index" return_type="size_t"/>
         <method name="failed" return_type="bool"/>
-        <!-- TODO - determine how to return the address to the C++ vector -->
-        <method name="error_diagnostics" return_type="DiagnosticVector*"/>
+        <method name="error_diagnostics" return_type="DiagnosticVector*" ctype="&amp;"/>
 
         <method name="name" return_type="char*">
             <param name="node_index" type="size_t"/>
