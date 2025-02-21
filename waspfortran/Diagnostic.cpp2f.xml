@@ -1,8 +1,6 @@
 <generate name="Diagnostic">
     <include_relative name="waspcore/Interpreter.h"/>
     <include_relative name="waspcore/decl.h"/>
-    <include_system name="vector"/>
-    <type_define name="DiagnosticVector" type="std::vector&lt;wasp::Diagnostic&gt;"/>
     <using_namespace name="wasp"/>
     <class name="Diagnostic">
         <method name="message" return_type="string"/>
@@ -12,12 +10,5 @@
         <method name="start_column" return_type="int"/>
         <method name="end_line" return_type="int"/>
         <method name="end_column" return_type="int"/>
-    </class>
-    <class name="DiagnosticVector">
-        <method name="size" return_type="size_t"/>
-        <method name="empty" return_type="bool"/>
-        <method name="at" return_type="Diagnostic">
-            <param name="index" type="size_t" offset="-1"/>
-        </method>
     </class>
 </generate>

@@ -24,6 +24,7 @@ FILE(GLOB HEADERS *.h
 SET(SOURCES
   HITInterpreterInterface.cpp
   DiagnosticInterface.cpp
+  DiagnosticVectorInterface.cpp
 )
 
 install(FILES ${HEADERS}
@@ -54,6 +55,8 @@ SET(FSOURCE
   HITInterpreter_M.f90
   Diagnostic_I.f90
   Diagnostic_M.f90
+  DiagnosticVector_I.f90
+  DiagnosticVector_M.f90
 )
 
 TRIBITS_ADD_LIBRARY(waspfortran

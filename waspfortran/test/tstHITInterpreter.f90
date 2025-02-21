@@ -3,6 +3,7 @@
 program hitinterpreter
     USE HITInterpreter_M, ONLY: DefaultHITInterpreter
     USE Diagnostic_M
+    USE DiagnosticVector_M
     implicit none
     call testInterpreter()
     call testDiagnostic()
