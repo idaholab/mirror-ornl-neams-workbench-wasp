@@ -7,36 +7,100 @@ program hitinterpreter
     implicit none
     call testInterpreter()
     call testDiagnostic()
+    call exampleProgramInputProcessor()
     contains
 
-subroutine testInterpreter()
+recursive subroutine traverseNode(interp, node_index)
     implicit none
-    type(DefaultHITInterpreter) :: parser;
+    type(DefaultHITInterpreter) :: interp;
+    integer(C_SIZE_T) :: node_index, child_index, i
+    character(len=256) :: buffer, data
 
-    call parser%initialize();
+    do i=1, interp%child_count(node_index)
+        child_index = interp%child_at(node_index, i)
+        call interp%name(buffer, child_index)
+        if (interp%is_leaf(child_index)) then
+            ! Obtain the data of this node
+            call interp%data(data, child_index)
+            print *, "LeafNode ",i, "name : ", trim(buffer), " with data of '"//trim(data)//"'"
+        else
+            print *, "Node ",i, "name : ", trim(buffer)
+        end if
+        call traverseNode(interp, child_index)
+    end do
+end subroutine
+subroutine exampleProgramInputProcessor()
+    implicit none
+    type(DefaultHITInterpreter) :: interp;
+    integer(C_SIZE_T) :: node_index
 
-    if( .not.parser%parseString("key='value1 value2 value3'") ) then
+    call interp%initialize();
+
+    ! Ensure parsing was successful
+    if( .not.interp%parseString("# Simple input with an object"//C_NEW_LINE// &
+"[object] "//C_NEW_LINE// &
+"    pi = 3.14159"//C_NEW_LINE// &
+"    e = 2.78 int=37"//C_NEW_LINE// &
+"    str=text"//C_NEW_LINE// &
+"    array='1 2"//C_NEW_LINE// &
+"           3 4"//C_NEW_LINE// &
+"           5 6'"//C_NEW_LINE// &
+"    [nested] ip=95141.3 tni=73 rts=txet[]"//C_NEW_LINE// &
+"[]") ) then
         print *,"***Error : Failed parsing array!"
         stop 1
     end if
-    call parser%destroy()
+    ! Root node, containing children comment and object
+    node_index = interp%root_index()
+
+    ! Go do something with the valid parse tree
+    call traverseNode(interp, node_index)
+
+    call interp%destroy()
+end subroutine
+
+subroutine testInterpreter()
+    implicit none
+    type(DefaultHITInterpreter) :: interp;
+    integer(C_SIZE_T) :: node_index
+    call interp%initialize();
+
+    if( .not.interp%parseString("key='1 2 3.14159'") ) then
+        print *,"***Error : Failed parsing array!"
+        stop 1
+    end if
+    node_index = interp%root_index()
+    if (interp%child_count(node_index) /= 1) then
+        print *, "Unexpected child count, ", interp%child_count(node_index)
+        stop 1
+    end if
+    ! Obtain child (key) at index 1
+    node_index = interp%child_at(node_index, 1_8)
+    ! Key should have 7 children [decl, assign, quote, v1, v2, v3 quote]
+    if (interp%child_count(node_index) /= 7) then
+        print *, "Unexpected key child count, ", interp%child_count(node_index)
+        stop 1
+    end if
+
+
+    call interp%destroy()
 end subroutine
 
 subroutine testDiagnostic()
     implicit none
-    type(DefaultHITInterpreter) :: parser;
+    type(DefaultHITInterpreter) :: interp;
     type(DiagnosticVector) :: diagnostics
     type(Diagnostic) :: diag
     integer(C_SIZE_T) :: index
     character(len=256) :: buffer
 
-    call parser%initialize();
+    call interp%initialize();
     ! Parse data containing a syntax error (missing key)
-    if (parser%parseString(C_NEW_LINE//"key=value1 =value2")) then
+    if (interp%parseString(C_NEW_LINE//"key=value1 =value2")) then
         print *,"Expected failure!"
         stop 1
     end if
-    call parser%error_diagnostics(diagnostics)
+    call interp%error_diagnostics(diagnostics)
     if (diagnostics%size() /= 1) then
         print *, "Expected 1 diagnostic, found",diagnostics%size()
         stop 1
@@ -66,7 +130,7 @@ subroutine testDiagnostic()
         print *, "unexpected end column number, ", diag%end_column()
         stop 1
     end if
-    call parser%destroy()
+    call interp%destroy()
 end subroutine
 end program
 

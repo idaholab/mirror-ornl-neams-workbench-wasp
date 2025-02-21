@@ -690,6 +690,7 @@ class WASP_PUBLIC Interpreter : public AbstractInterpreter
     NodeView root() const;
     virtual size_t root_index() const {return m_root_index;}
 
+
     /**
      * @brief node_at acquire the node at the given index in the pool
      * @param node_pool_index the index at which to acquire the node

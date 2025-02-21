@@ -22,7 +22,9 @@
         <!-- <method name="node_path" return_type="string">
             <param name="node_index" type="size_t"/>
         </method> -->
-        <!-- <method name="data" return_type="string"/> -->
+        <method name="data" return_type="string">
+            <param name="node_index" type="size_t"/>
+        </method>
         <!-- <method name="is_decorative" return_type="bool">
             <param name="node_index" type="size_t"/>
         </method>
@@ -31,10 +33,10 @@
         </method>
         <method name="is_terminator" return_type="bool">
             <param name="node_index" type="size_t"/>
-        </method>
+        </method> -->
         <method name="is_leaf" return_type="bool">
             <param name="node_index" type="size_t"/>
-        </method> -->
+        </method>
         <!-- <method name="is_null" return_type="bool">
             <param name="node_index" type="size_t"/>
         </method> -->
@@ -51,7 +53,7 @@
         </method>
         <method name="child_at" return_type="size_t">
             <param name="node_index" type="size_t"/>
-            <param name="child_index" type="size_t"/>
+            <param name="child_index" type="size_t" offset="-1"/>
         </method>
         <!-- <method name="first_child_by_name" return_type="size_t">
             <param name="node_index" type="size_t"/>
