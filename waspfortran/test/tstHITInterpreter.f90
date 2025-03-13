@@ -63,7 +63,7 @@ end subroutine
 subroutine testInterpreter()
     implicit none
     type(DefaultHITInterpreter) :: interp;
-    integer(C_SIZE_T) :: node_index
+    integer(C_SIZE_T) :: node_index, decl_index
     call interp%initialize();
 
     if( .not.interp%parseString("key='1 2 3.14159'") ) then
@@ -83,6 +83,13 @@ subroutine testInterpreter()
         print *, "Unexpected key child count, ", interp%child_count(node_index)
         stop 1
     end if
+    ! First child is the declarator and should be decorative
+    decl_index = interp%child_at(node_index, 1_8)
+    if (.not.interp%is_decorative(decl_index)) then
+        print *, "Error! Declarator should be decorative type"
+        stop 1
+    end if
+
 
     call interp%destroy()
 end subroutine

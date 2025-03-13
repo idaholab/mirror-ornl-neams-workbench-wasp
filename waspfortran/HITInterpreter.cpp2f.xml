@@ -24,10 +24,10 @@
         <method name="data" return_type="string">
             <param name="node_index" type="size_t"/>
         </method>
-        <!-- <method name="is_decorative" return_type="bool">
+        <method name="is_decorative" return_type="bool">
             <param name="node_index" type="size_t"/>
         </method>
-        <method name="is_declarator" return_type="bool">
+        <!-- <method name="is_declarator" return_type="bool">
             <param name="node_index" type="size_t"/>
         </method>
         <method name="is_terminator" return_type="bool">
