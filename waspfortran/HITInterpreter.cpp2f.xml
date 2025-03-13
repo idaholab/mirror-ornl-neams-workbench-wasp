@@ -1,7 +1,6 @@
 
 <generate name="HITInterpreter">
     <include_relative name="wasphit/HITInterpreter.h"/>
-    <include_relative name="wasphit/HITNodeView.h"/>
     <include_relative name="waspcore/decl.h"/>
     <type_define name="DiagnosticVector" type="std::vector&lt;wasp::Diagnostic&gt;"/>
     <using_namespace name="wasp"/>

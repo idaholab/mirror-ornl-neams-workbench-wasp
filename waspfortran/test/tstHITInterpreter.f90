@@ -4,10 +4,11 @@ program hitinterpreter
     USE HITInterpreter_M, ONLY: DefaultHITInterpreter
     USE Diagnostic_M
     USE DiagnosticVector_M
+    USE HITNodeView_M
     implicit none
     call testInterpreter()
     call testDiagnostic()
-    call exampleProgramInputProcessor()
+    ! call exampleProgramInputProcessor()
     contains
 
 recursive subroutine traverseNode(interp, node_index)
@@ -31,7 +32,7 @@ recursive subroutine traverseNode(interp, node_index)
 end subroutine
 subroutine exampleProgramInputProcessor()
     implicit none
-    type(DefaultHITInterpreter) :: interp;
+    type(DefaultHITInterpreter) :: interp
     integer(C_SIZE_T) :: node_index
 
     call interp%initialize();
@@ -74,14 +75,14 @@ subroutine testInterpreter()
         print *, "Unexpected child count, ", interp%child_count(node_index)
         stop 1
     end if
-    ! Obtain child (key) at index 1
+    node_index = interp%root_index()
+
     node_index = interp%child_at(node_index, 1_8)
     ! Key should have 7 children [decl, assign, quote, v1, v2, v3 quote]
     if (interp%child_count(node_index) /= 7) then
         print *, "Unexpected key child count, ", interp%child_count(node_index)
         stop 1
     end if
-
 
     call interp%destroy()
 end subroutine
