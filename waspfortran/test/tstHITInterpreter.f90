@@ -108,6 +108,11 @@ subroutine testDiagnostic()
         print *,"Expected failure!"
         stop 1
     end if
+    ! test the root node is null
+    if (interp%is_null(interp%root_index())) then
+        print *, "Failed parse should have a null root node!"
+        stop 1
+    end if
     call interp%error_diagnostics(diagnostics)
     if (diagnostics%size() /= 1) then
         print *, "Expected 1 diagnostic, found",diagnostics%size()

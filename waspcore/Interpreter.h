@@ -386,6 +386,11 @@ class WASP_PUBLIC AbstractInterpreter
     virtual bool is_decorative(size_t node_index) const = 0;
 
     /**
+     * Determine if the node index references a valid node
+     */
+    virtual bool is_null(size_t node_index) const = 0;
+
+    /**
      * @brief name acquire the name of the node at the given index
      * @param node_index the node index
      * @return the name of the node
@@ -998,6 +1003,10 @@ class WASP_PUBLIC Interpreter : public AbstractInterpreter
     {
         wasp_require(staged_index <m_staged.size());
         return m_staged[staged_index].m_child_indices.size();
+    }
+    virtual bool is_null(size_t node_index) const
+    {
+        return node_index >= size();
     }
     virtual bool is_decorative(size_t node_index) const
     {

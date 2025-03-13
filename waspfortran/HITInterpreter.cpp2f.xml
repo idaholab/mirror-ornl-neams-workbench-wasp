@@ -36,9 +36,9 @@
         <method name="is_leaf" return_type="bool">
             <param name="node_index" type="size_t"/>
         </method>
-        <!-- <method name="is_null" return_type="bool">
+        <method name="is_null" return_type="bool">
             <param name="node_index" type="size_t"/>
-        </method> -->
+        </method>
 
         <method name="child_count" return_type="size_t">
             <param name="node_index" type="size_t"/>
