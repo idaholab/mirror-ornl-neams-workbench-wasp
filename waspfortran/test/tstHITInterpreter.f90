@@ -8,6 +8,7 @@ program hitinterpreter
     implicit none
     call testInterpreter()
     call testDiagnostic()
+    call testEmptyFile()
     ! call exampleProgramInputProcessor()
     contains
 
@@ -64,6 +65,7 @@ subroutine testInterpreter()
     implicit none
     type(DefaultHITInterpreter) :: interp;
     integer(C_SIZE_T) :: node_index, decl_index
+    print *, " -- testInterpreter"
     call interp%initialize();
 
     if( .not.interp%parseString("key='1 2 3.14159'") ) then
@@ -71,6 +73,11 @@ subroutine testInterpreter()
         stop 1
     end if
     node_index = interp%root_index()
+    ! Test valid root is not null
+    if (interp%is_null(node_index)) then
+        print *, "ROOT SHOULD NOT BE NULL with index of", node_index
+        stop 1
+    end if
     if (interp%child_count(node_index) /= 1) then
         print *, "Unexpected child count, ", interp%child_count(node_index)
         stop 1
@@ -101,18 +108,20 @@ subroutine testDiagnostic()
     type(Diagnostic) :: diag
     integer(C_SIZE_T) :: index
     character(len=256) :: buffer
-
+    print *, " -- testDiagnostic"
     call interp%initialize();
     ! Parse data containing a syntax error (missing key)
     if (interp%parseString(C_NEW_LINE//"key=value1 =value2")) then
         print *,"Expected failure!"
         stop 1
     end if
-    ! test the root node is null
+
+    ! test the root node is not null - parsed key data
     if (interp%is_null(interp%root_index())) then
-        print *, "Failed parse should have a null root node!"
+        print *, "Failed parse should still have a valid root node with index of ", interp%root_index()
         stop 1
     end if
+
     call interp%error_diagnostics(diagnostics)
     if (diagnostics%size() /= 1) then
         print *, "Expected 1 diagnostic, found",diagnostics%size()
@@ -141,6 +150,23 @@ subroutine testDiagnostic()
     end if
     if (diag%end_column() /= 13) then
         print *, "unexpected end column number, ", diag%end_column()
+        stop 1
+    end if
+    call interp%destroy()
+end subroutine
+subroutine testEmptyFile()
+    implicit none
+    type(DefaultHITInterpreter) :: interp;
+    print *, " -- testEmptyFile"
+    call interp%initialize();
+    ! Parse data containing a syntax error (missing key)
+    if (.not.interp%parseString("")) then
+        print *,"unexpected failure!"
+        stop 1
+    end if
+    ! test the root node is null
+    if (.not.interp%is_null(interp%root_index())) then
+        print *, "Failed parse should have a null root node with index of ", interp%root_index()
         stop 1
     end if
     call interp%destroy()
