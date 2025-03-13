@@ -72,7 +72,7 @@ std::string Diagnostic::message() const
     msg_str.erase(msg_str.find_last_not_of(" \t\n\r") + 1);
     return msg_str;
 }
-std::string Diagnostic::str() const 
+std::string Diagnostic::str() const
 {
     std::stringstream s;
     // Always have start line and column
@@ -162,6 +162,11 @@ NodeView NodeView::parent() const
 bool NodeView::is_null() const
 {
     return m_pool == nullptr || m_node_index == m_pool->size();
+}
+
+bool NodeView::is_decorative() const
+{
+    return m_pool->is_decorative(m_node_index);
 }
 
 bool NodeView::has_parent() const

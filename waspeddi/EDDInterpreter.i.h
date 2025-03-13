@@ -12,9 +12,9 @@ EDDInterpreter<S>::EDDInterpreter()
     , mHasFile(false)
 {
     definition();  // create empty definition needed by interpreter
-    this->m_decorative_node_types = {wasp::COMMENT, 
+    this->m_decorative_node_types = {wasp::COMMENT,
                                wasp::WASP_COMMA,
-                               wasp::DIVIDE, 
+                               wasp::DIVIDE,
                                wasp::TERM};
 }
 template<class S>
@@ -28,9 +28,9 @@ EDDInterpreter<S>::EDDInterpreter(std::ostream& err)
     , mHasFile(false)
 {
     definition();  // create empty definition needed by interpreter
-    this->m_decorative_node_types = {wasp::COMMENT, 
+    this->m_decorative_node_types = {wasp::COMMENT,
                                wasp::WASP_COMMA,
-                               wasp::DIVIDE, 
+                               wasp::DIVIDE,
                                wasp::TERM};
 }
 template<class S>
@@ -44,7 +44,7 @@ EDDInterpreter<S>* EDDInterpreter<S>::create_nested_interpreter(Super* parent)
 {
     wasp_require(parent);
     auto* interp = new EDDInterpreter<S>(parent->error_stream());
-    wasp_insist(dynamic_cast<EDDInterpreter<S>*>(parent) != nullptr, 
+    wasp_insist(dynamic_cast<EDDInterpreter<S>*>(parent) != nullptr,
         "parent interpreter must be the same type");
     interp->m_parent = dynamic_cast<EDDInterpreter<S>*>(parent);
     // Propogate the document definition
@@ -129,8 +129,8 @@ size_t EDDInterpreter<S>::push_staged(size_t                     node_type,
     for (const auto&  c_index : child_indices)
     {
         auto child_node_type = this->type(c_index);
-        
-        if (!this->is_decorative(child_node_type))
+
+        if (!this->is_decorative(c_index))
         {
             ++staged_child_count;
         }
@@ -153,7 +153,7 @@ size_t EDDInterpreter<S>::push_staged_child(size_t child_index)
     // Update the non-decorative child count
     // for purposes of index'd aliasing
     auto child_node_type = this->type(child_index);
-    if (!this->is_decorative(child_node_type))
+    if (!this->is_decorative(child_index))
     {
         this->m_staged.back().m_non_decorative_child_count++;
     }
@@ -194,12 +194,12 @@ bool EDDInterpreter<S>::process_staged_node(size_t& new_staged_index,
         wasp_not_implemented(stage_name);
     }
     return true;
-}                                    
+}
 
 //---------------------------------------------------------------------------//
 template<class S>
-bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index, 
-                                size_t node_index, 
+bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index,
+                                size_t node_index,
                                 const location& loc,
                                 std::ostream& err)
 {
@@ -208,7 +208,7 @@ bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index,
     auto node_type = this->type(node_index);
 
     bool is_key_value = node_type == wasp::KEYED_VALUE;
-    // If this is a potential start of a new command        
+    // If this is a potential start of a new command
     wasp_check(this->definition());
     auto staged_index = this->staged_count()-1;
 
@@ -223,7 +223,7 @@ bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index,
     // the staged index should go from 2->0, etc.
     int child_index = staged_child_count - (is_named ? 2 : 1);
     std::string index_name = "_"+std::to_string(child_index);
-    std::string section_name = "s_" + std::to_string(staged_section_count);                                        
+    std::string section_name = "s_" + std::to_string(staged_section_count);
     std::string even_odd_name = (is_named?staged_child_count:staged_child_count-1)%2 == 0
                                 ? "_even" : "_odd";
     AbstractDefinition* strided_definition = this->definition()->get(child_index);
@@ -242,7 +242,7 @@ bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index,
         this->set_type(node_index, wasp::VALUE);
         bool name_set_success = this->set_name(node_index, actual_name.c_str());
         wasp_insist(name_set_success, "Failed to assign name for node at " << loc);
-        return this->push_staged_child(node_index);        
+        return this->push_staged_child(node_index);
     };
     auto is_section = [&]()
     {
@@ -264,7 +264,7 @@ bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index,
     auto do_stride = [&]()
     {
         // If staged child index is aliased to a strided component
-        // we need to capture it appropriately        
+        // we need to capture it appropriately
         this->set_type(node_index, wasp::VALUE);
         bool name_set_success = this->set_name(node_index, strided_definition->actual_name().c_str());
         wasp_insist(name_set_success, "Failed to assign name for node at " << loc);
@@ -282,7 +282,7 @@ bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index,
         {
             this->commit_staged(staged_index);
         }
-    }    
+    }
     else if ( this->staged_count() > 1
             && staged_child_count == 1
             && is_named )
@@ -321,13 +321,13 @@ bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index,
                 new_staged_index = do_index();
             }
             else if (is_section())
-            {   
+            {
                 new_staged_index = do_section();
             }
             else if (strided_definition)
             {
                 new_staged_index = do_stride();
-            } 
+            }
             else{
                 // the string is not a new command, capture as a value
                 // correcting part name and type to be decl
@@ -387,9 +387,9 @@ bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index,
                 std::vector<size_t> child_indices = {node_index};
                 new_staged_index = this->push_staged(wasp::ARRAY // commands are
                                         ,data.c_str()
-                                        ,child_indices);                                      
+                                        ,child_indices);
             }
-        }        
+        }
     }
     else if (this->staged_count() > 1
             && staged_child_count >= 1
@@ -405,7 +405,7 @@ bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index,
     else if (is_section())
     {
         new_staged_index = do_section();
-    }    
+    }
     else
     {
         // This is a part of a command, stage in existing stage
@@ -414,5 +414,5 @@ bool EDDInterpreter<S>::process_document_command(size_t& new_staged_index,
     return !failed_processing;
 }
 
-//---------------------------------------------------------------------------//                                
+//---------------------------------------------------------------------------//
 #endif

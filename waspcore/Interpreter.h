@@ -107,9 +107,9 @@ class WASP_PUBLIC NodeView
 
     /**
      * @brief is_decorative default NodeView interface implementation
-     * @return always false
+     * @return true, iff the node's type is determined to be decorative (comma, decl, etc.)
      */
-    bool is_decorative() const { return false; }
+    bool is_decorative() const;
 
     /**
      * @brief is_leaf indicates whether this is a leaf node (no parent data)
@@ -295,7 +295,7 @@ class WASP_PUBLIC NodeView
     }
 
   private:
-    std::size_t                      m_node_index;
+    std::size_t                m_node_index;
     class AbstractInterpreter* m_pool;
 };
 
@@ -378,6 +378,13 @@ class WASP_PUBLIC AbstractInterpreter
      * @return the type of the node from the wasp_node.h collection
      */
     virtual size_t type(size_t node_index) const = 0;
+
+    /**
+     * Determine if the type of the node at the given index is
+     * a decorative node (e.g., declarator, terminator, comma)
+     */
+    virtual bool is_decorative(size_t node_index) const = 0;
+
     /**
      * @brief name acquire the name of the node at the given index
      * @param node_index the node index
@@ -992,8 +999,9 @@ class WASP_PUBLIC Interpreter : public AbstractInterpreter
         wasp_require(staged_index <m_staged.size());
         return m_staged[staged_index].m_child_indices.size();
     }
-    bool is_decorative(size_t node_type) const
+    virtual bool is_decorative(size_t node_index) const
     {
+        auto node_type = type(node_index);
         return std::find(m_decorative_node_types.begin(),
                         m_decorative_node_types.end(),
                         node_type)

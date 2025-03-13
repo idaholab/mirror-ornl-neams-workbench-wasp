@@ -8,6 +8,20 @@ HITInterpreter<S>::HITInterpreter(std::ostream& err) : Interpreter<S>(err)
     , m_parent(nullptr)
     , mHasFile(false)
 {
+     this->m_decorative_node_types = {wasp::DECL,
+                                    wasp::TERM,
+                                    wasp::ASSIGN,
+                                    wasp::OVERRIDE_ASSIGN,
+                                    wasp::COMMENT,
+                                    wasp::IDENTIFIER,
+                                    wasp::OBJECT_TERM,
+                                    wasp::DOT_SLASH,        // sub block component '[./subblock]'
+                                    wasp::SEMICOLON,        // ;
+                                    wasp::COLON,
+                                    wasp::QUOTE,     // delimits arrays, e.g., ' 1 2 3 '
+                                    wasp::LBRACKET,  // [
+                                    wasp::RBRACKET,  // ]
+                                    wasp::BLANK_LINE};
 }
 template<class S>
 HITInterpreter<S>::~HITInterpreter()
@@ -19,7 +33,7 @@ HITInterpreter<S>* HITInterpreter<S>::create_nested_interpreter(Interpreter<S>* 
 {
     wasp_require(parent);
     auto* interp = new HITInterpreter<S>(parent->error_stream());
-    wasp_insist(dynamic_cast<HITInterpreter<S>*>(parent) != nullptr, 
+    wasp_insist(dynamic_cast<HITInterpreter<S>*>(parent) != nullptr,
         "parent interpreter must be the same type");
     interp->m_parent = dynamic_cast<HITInterpreter<S>*>(parent);
 
