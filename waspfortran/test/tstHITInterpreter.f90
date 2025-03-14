@@ -66,6 +66,7 @@ subroutine testInterpreter()
     type(DefaultHITInterpreter) :: interp;
     integer(C_SIZE_T) :: node_index, decl_index, value_index
     integer(C_INT) :: value
+    real(C_DOUBLE) :: rvalue
     logical(C_BOOL) :: ok
     print *, " -- testInterpreter"
     call interp%initialize();
@@ -128,6 +129,13 @@ subroutine testInterpreter()
     value = interp%to_checked_int(decl_index, ok)
     if (ok) then
         print *, "Error! Declarator should have failed to convert to an integer! Converted value is ", value
+        stop 1
+    end if
+
+    ! Ensure declarator (a string) fails to convert to a double
+    rvalue = interp%to_checked_double(decl_index, ok)
+    if (ok) then
+        print *, "Error! Declarator should have failed to convert to an double! Converted value is ", rvalue
         stop 1
     end if
 
