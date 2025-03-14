@@ -67,6 +67,7 @@ subroutine testInterpreter()
     integer(C_SIZE_T) :: node_index, decl_index, value_index
     integer(C_INT) :: value
     real(C_DOUBLE) :: rvalue
+    character(len=256) :: data
     logical(C_BOOL) :: ok
     print *, " -- testInterpreter"
     call interp%initialize();
@@ -91,6 +92,13 @@ subroutine testInterpreter()
     ! Test valid root is not null
     if (interp%is_null(node_index)) then
         print *, "ROOT SHOULD NOT BE NULL with index of", node_index
+        stop 1
+    end if
+
+    ! Test reconstruction of parse tree into original document
+    call interp%data(data, node_index)
+    if (trim(data) /= "key='1 2 3.14159'") then
+        print *, "Input data reconstruction is not as expected! '"//trim(data)//"'"
         stop 1
     end if
     if (interp%child_count(node_index) /= 1) then
