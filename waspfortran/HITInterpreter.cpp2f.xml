@@ -18,9 +18,6 @@
         <method name="name" return_type="char*">
             <param name="node_index" type="size_t"/>
         </method>
-        <!-- <method name="node_path" return_type="string">
-            <param name="node_index" type="size_t"/>
-        </method> -->
         <method name="data" return_type="string">
             <param name="node_index" type="size_t"/>
         </method>
@@ -71,8 +68,10 @@
             <param name="node_index" type="size_t"/>
         </method>
 
-        <!-- <method name="to_int" return_type="int"/>
-        <method name="to_double" return_type="double"/>
+        <method name="to_int" return_type="int">
+            <param name="node_index" type="size_t"/>
+        </method>
+        <!-- <method name="to_double" return_type="double"/>
         <method name="to_string" return_type="string"/>
         <method name="last_as_string" return_type="string"/> -->
     </class>

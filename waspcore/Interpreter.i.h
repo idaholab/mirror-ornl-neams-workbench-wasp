@@ -297,6 +297,14 @@ size_t Interpreter<NodeStorage>::token_line(size_t index) const
 }
 
 template<class NodeStorage>
+int Interpreter<NodeStorage>::to_int(size_t index, bool* ok) const
+{
+    int result = 0;
+    to_type(result, data(index), ok);
+    return result;
+}
+
+template<class NodeStorage>
 template<class PARSER_IMPL>
 bool Interpreter<NodeStorage>::parse_impl(std::istream&      in,
                                           const std::string& stream_name,
@@ -402,7 +410,7 @@ template<class NodeStorage>
 void Interpreter<NodeStorage>::add_document_path(size_t node_index,
                                                         const std::string& path)
 {
-    wasp_require(m_node_interp_path.find(node_index) 
+    wasp_require(m_node_interp_path.find(node_index)
                 == m_node_interp_path.end());
     wasp_require(path.empty() == false);
     m_node_interp_path[node_index] = path;
@@ -410,8 +418,8 @@ void Interpreter<NodeStorage>::add_document_path(size_t node_index,
 
 template<class NodeStorage>
 size_t Interpreter<NodeStorage>::document_count() const
-{   
-    return m_node_interp_path.size();   
+{
+    return m_node_interp_path.size();
 }
 
 template<class NodeStorage>
@@ -505,7 +513,7 @@ const AbstractInterpreter* Interpreter<NodeStorage>::document(size_t node_index)
 template<class NodeStorage>
 size_t Interpreter<NodeStorage>::document_node(const AbstractInterpreter* document) const
 {
-           
+
     auto itr = m_interp_node.find(document);
     if (itr == m_interp_node.end()) return size(); // size() = 'unknown'
     return itr->second;

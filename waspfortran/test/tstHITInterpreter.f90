@@ -64,7 +64,7 @@ end subroutine
 subroutine testInterpreter()
     implicit none
     type(DefaultHITInterpreter) :: interp;
-    integer(C_SIZE_T) :: node_index, decl_index
+    integer(C_SIZE_T) :: node_index, decl_index, value_index
     print *, " -- testInterpreter"
     call interp%initialize();
 
@@ -97,6 +97,18 @@ subroutine testInterpreter()
         stop 1
     end if
 
+    ! Child 5 is an integer (2), lets check its value
+    value_index = interp%child_at(node_index, 5_8)
+    ! Ensure integer is not decorative
+    if (interp%is_decorative(value_index)) then
+        print *, "Error! Integer should not be decorative!"
+        stop 1
+    end if
+    ! Ensure integer is value 2
+    if (interp%to_int(value_index) /= 2) then
+        print *, "Error! Integer value should be 2 not ",interp%to_int(value_index)
+        stop 1
+    end if
 
     call interp%destroy()
 end subroutine

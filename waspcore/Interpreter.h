@@ -391,6 +391,12 @@ class WASP_PUBLIC AbstractInterpreter
     virtual bool is_null(size_t node_index) const = 0;
 
     /**
+     * @brief to_int converts the data to an integer
+     * @return the data as an integer
+     */
+    virtual int to_int(size_t node_index, bool* ok = nullptr) const = 0;
+
+    /**
      * @brief name acquire the name of the node at the given index
      * @param node_index the node index
      * @return the name of the node
@@ -886,6 +892,13 @@ class WASP_PUBLIC Interpreter : public AbstractInterpreter
      * @return the line number of the given token
      */
     size_t token_line(size_t token_index) const;
+
+    /**
+     * @brief to_int converts the data to an integer
+     * @return the data as an integer
+     */
+    virtual int to_int(size_t node_index, bool* ok = nullptr) const;
+
     /**
      * @brief child_count determines the number of children for the node
      * @param node_index index of the node of which children count are requested
