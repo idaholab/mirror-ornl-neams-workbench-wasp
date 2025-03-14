@@ -305,6 +305,14 @@ int Interpreter<NodeStorage>::to_int(size_t index, bool* ok) const
 }
 
 template<class NodeStorage>
+double Interpreter<NodeStorage>::to_double(size_t index, bool* ok) const
+{
+    double result = 0;
+    to_type(result, data(index), ok);
+    return result;
+}
+
+template<class NodeStorage>
 template<class PARSER_IMPL>
 bool Interpreter<NodeStorage>::parse_impl(std::istream&      in,
                                           const std::string& stream_name,

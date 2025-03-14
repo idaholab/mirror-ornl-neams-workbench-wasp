@@ -75,8 +75,10 @@
             <param name="node_index" type="size_t"/>
             <param name="ok" type="bool" ctype="&amp;"/>
         </method>
-        <!-- <method name="to_double" return_type="double"/>
-        <method name="to_string" return_type="string"/>
-        <method name="last_as_string" return_type="string"/> -->
+        <method name="to_double" return_type="double">
+            <param name="node_index" type="size_t"/>
+        </method>
+        <!-- <method name="to_string" return_type="string"/>
+        <method name="last_as_string" return_type="string"/>  -->
     </class>
 </generate>

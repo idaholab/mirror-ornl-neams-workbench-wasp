@@ -69,6 +69,18 @@ subroutine testInterpreter()
     logical(C_BOOL) :: ok
     print *, " -- testInterpreter"
     call interp%initialize();
+    ! Interpret the given document into a parse tree
+    ! key = ' 1 2 3.14159 ' becomes the tree
+    ! (Output from hitlist)
+    ! /
+    ! /key
+    ! /key/decl (key)
+    ! /key/= (=)
+    ! /key/' (')
+    ! /key/value (1)
+    ! /key/value (2)
+    ! /key/value (3.14159)
+    ! /key/' (')
 
     if( .not.interp%parseString("key='1 2 3.14159'") ) then
         print *,"***Error : Failed parsing array!"
@@ -106,6 +118,7 @@ subroutine testInterpreter()
         print *, "Error! Integer should not be decorative!"
         stop 1
     end if
+
     ! Ensure integer is value 2
     if (interp%to_int(value_index) /= 2) then
         print *, "Error! Integer value should be 2 not ",interp%to_int(value_index)
@@ -115,6 +128,14 @@ subroutine testInterpreter()
     value = interp%to_checked_int(decl_index, ok)
     if (ok) then
         print *, "Error! Declarator should have failed to convert to an integer! Converted value is ", value
+        stop 1
+    end if
+
+    ! Child 6 is double (3.14159), lets check its value
+    value_index = interp%child_at(node_index, 6_8)
+    ! Ensure double is expected value, within 1e-8 tolerance
+    if (ABS(interp%to_double(value_index)-3.14599999999) < 1e-8 ) then
+        print *, "Error! Double value should be 3.149 not ",interp%to_double(value_index)
         stop 1
     end if
 

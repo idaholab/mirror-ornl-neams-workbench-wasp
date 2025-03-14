@@ -397,6 +397,12 @@ class WASP_PUBLIC AbstractInterpreter
     virtual int to_int(size_t node_index, bool* ok = nullptr) const = 0;
 
     /**
+     * @brief to_double converts the data to a double
+     * @return the data as a double
+     */
+    virtual double to_double(size_t node_index, bool* ok = nullptr) const = 0;
+
+    /**
      * @brief name acquire the name of the node at the given index
      * @param node_index the node index
      * @return the name of the node
@@ -898,6 +904,12 @@ class WASP_PUBLIC Interpreter : public AbstractInterpreter
      * @return the data as an integer
      */
     virtual int to_int(size_t node_index, bool* ok = nullptr) const;
+
+    /**
+     * @brief to_double converts the data to a double
+     * @return the data as a double
+     */
+    virtual double to_double(size_t node_index, bool* ok = nullptr) const;
 
     /**
      * @brief child_count determines the number of children for the node

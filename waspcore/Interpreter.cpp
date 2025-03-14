@@ -336,9 +336,7 @@ int NodeView::to_int(bool* ok) const
 
 double NodeView::to_double(bool* ok) const
 {
-    double result = 0.0;
-    to_type(result, data(), ok);
-    return result;
+    return m_pool->to_double(m_node_index, ok);
 }
 
 std::string NodeView::to_string(bool* ok) const
