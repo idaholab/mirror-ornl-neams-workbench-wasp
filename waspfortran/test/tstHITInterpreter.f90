@@ -65,6 +65,8 @@ subroutine testInterpreter()
     implicit none
     type(DefaultHITInterpreter) :: interp;
     integer(C_SIZE_T) :: node_index, decl_index, value_index
+    integer(C_INT) :: value
+    logical(C_BOOL) :: ok
     print *, " -- testInterpreter"
     call interp%initialize();
 
@@ -107,6 +109,12 @@ subroutine testInterpreter()
     ! Ensure integer is value 2
     if (interp%to_int(value_index) /= 2) then
         print *, "Error! Integer value should be 2 not ",interp%to_int(value_index)
+        stop 1
+    end if
+    ! Ensure declarator (a string) fails to convert to an integer
+    value = interp%to_checked_int(decl_index, ok)
+    if (ok) then
+        print *, "Error! Declarator should have failed to convert to an integer! Converted value is ", value
         stop 1
     end if
 
