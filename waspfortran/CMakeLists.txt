@@ -23,6 +23,7 @@ FILE(GLOB HEADERS *.h
 # Interface files
 SET(SOURCES
   HITInterpreterInterface.cpp
+  HITNodeViewInterface.cpp
   DiagnosticInterface.cpp
   DiagnosticVectorInterface.cpp
 )
@@ -53,6 +54,8 @@ INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR})
 SET(FSOURCE
   HITInterpreter_I.f90
   HITInterpreter_M.f90
+  HITNodeView_I.f90
+  HITNodeView_M.f90
   Diagnostic_I.f90
   Diagnostic_M.f90
   DiagnosticVector_I.f90

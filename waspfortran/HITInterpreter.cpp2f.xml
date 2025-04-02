@@ -1,6 +1,7 @@
 
 <generate name="HITInterpreter">
     <include_relative name="wasphit/HITInterpreter.h"/>
+    <include_relative name="wasphit/HITNodeView.h"/>
     <include_relative name="waspcore/decl.h"/>
     <type_define name="DiagnosticVector" type="std::vector&lt;wasp::Diagnostic&gt;"/>
     <using_namespace name="wasp"/>
@@ -12,6 +13,7 @@
             <param name="data" type="char*"/>
         </method>
         <method name="root_index" return_type="size_t"/>
+        <method name="root" return_type="HITNodeView*" ctype="new HITNodeView"/>
         <method name="failed" return_type="bool"/>
         <method name="error_diagnostics" return_type="DiagnosticVector*" ctype="&amp;"/>
 
