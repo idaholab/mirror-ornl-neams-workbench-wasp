@@ -9,7 +9,8 @@ program hitinterpreter
     call testInterpreter()
     call testDiagnostic()
     call testEmptyFile()
-    call testNodeView
+    call testNodeView()
+    call testNodeIterator()
     ! call exampleProgramInputProcessor()
     contains
 
@@ -53,6 +54,36 @@ recursive subroutine traverseNodeViaIndex(interp, node_index)
         call traverseNodeViaIndex(interp, child_index)
     end do
 end subroutine
+
+recursive subroutine traverseNodeIterator(node)
+    implicit none
+    type(HITNodeView) :: node, child
+    type(HITNodeIterator) :: iterator
+    integer(C_SIZE_T) :: i
+    character(len=256) :: buffer, data
+    ! Allocate iterator and child node memory
+    call iterator%initialize()
+    call child%initialize()
+    call node%begin(iterator)
+    do while(iterator%valid())
+        call iterator%get(child)
+        call child%name(buffer)
+        if (child%is_leaf()) then
+            ! Obtain the data of this node
+            call child%data(data)
+            print *, "Iteratored LeafNode name : ", trim(buffer), " with data of '"//trim(data)//"'"
+        else
+            print *, "Iteratored Node name : ", trim(buffer)
+        end if
+        ! Recurse
+        call traverseNodeIterator(child)
+        ! Iterate to next child of node
+        call iterator%next()
+    end do
+    call child%destroy()
+    call iterator%destroy()
+end subroutine
+
 subroutine exampleProgramInputProcessor()
     implicit none
     type(DefaultHITInterpreter) :: interp
@@ -84,6 +115,7 @@ subroutine exampleProgramInputProcessor()
     call node%initialize()
     call interp%root(node)
     call traverseNode(node)
+    call traverseNodeIterator(node)
     call node%destroy()
     call interp%destroy()
 end subroutine
@@ -362,6 +394,116 @@ subroutine testNodeView()
     call child%destroy()
     call node%destroy()
     call decl%destroy()
+    call interp%destroy()
+    print *, "--- completed"
+end subroutine
+
+subroutine testNodeIterator()
+    implicit none
+    type(DefaultHITInterpreter) :: interp;
+    type(HITNodeView) :: node, child, decl
+    type(HITNodeIterator) :: iterator
+    integer :: i
+    ! Is key-node's children at associated index decorative or data
+    !                                                         'decl' '='     '\''   '1.0'    '2.0'   '3.141592' '\''
+    logical(C_BOOL), dimension(7) :: expected_decorative = (/.TRUE., .TRUE., .TRUE.,.FALSE., .FALSE., .FALSE.,       .TRUE./)
+    real(C_DOUBLE), dimension(7) :: expected_values =      (/ 0.0_8,   0.0_8,    0.0_8,    1.0_8,     2.0_8,    3.141592_8, 0.0_8/)
+    real(C_DOUBLE) :: rvalue
+    character(len=256) :: data
+    logical(C_BOOL) :: ok
+
+    print *, " -- testNodeIterator"
+    call interp%initialize();
+    ! Interpret the given document into a parse tree
+    ! key = ' 1 2 3.14159 ' becomes the tree
+    ! (Output from hitlist)
+    ! /
+    ! /key
+    ! /key/decl (key)
+    ! /key/= (=)
+    ! /key/' (')
+    ! /key/value (1)
+    ! /key/value (2)
+    ! /key/value (3.14159)
+    ! /key/' (')
+
+    if( .not.interp%parseString("key='1 2 3.141592'") ) then
+        print *,"***Error : Failed parsing array!"
+        stop 1
+    end if
+    ! Allocate node and iterator memory
+    call iterator%initialize()
+    call node%initialize()
+    call interp%root(node)
+
+    ! Test valid root is not null
+    if (node%is_null()) then
+        print *, "ROOT SHOULD NOT BE NULL"
+        stop 1
+    end if
+    ! Test unassigned iterator is not valid
+    if (iterator%valid()) then
+        print *, "UNASSIGNED ITERATOR SHOULD BE INVALID!"
+        stop 1
+    end if
+
+    ! Assign iterator to beginning of document root (node)'s children
+    call node%begin(iterator)
+    if (.NOT.iterator%valid()) then
+        print *, "ASSIGNED ITERATOR SHOULD BE VALID!"
+        stop 1
+    end if
+
+    ! Allocate working node memory for child nodes
+    call child%initialize()
+    call iterator%get(child)
+    if (child%is_null()) then
+        print *, "CHILD NODE (key) SHOULD NOT BE NULL!"
+        stop 1
+    end if
+
+    ! Check key node's child count
+    if (child%child_count() /= 7) then
+        print *, "Unexpected child count, ", node%child_count()
+        stop 1
+    end if
+
+    ! Reassign iterator to key-node's children
+    call child%begin(iterator)
+    if (.NOT.iterator%valid()) then
+        print *, "ASSIGNED ITERATOR SHOULD BE VALID!"
+        stop 1
+    end if
+
+    i = 1
+    do while(iterator%valid())
+        call iterator%get(child)
+        ! Test node is never null
+        if (child%is_null()) then
+            print *, "Error! Iterated child node at index",i, "should not be null!"
+            stop 1
+        end if
+        if (child%is_decorative() .neqv. expected_decorative(i)) then
+            print *, "Error! Iterated child node at index",i, " decoration should be", expected_decorative(i), "but is ",child%is_decorative()
+            stop 1
+        endif
+        if (ABS(child%to_double()-expected_values(i)) > 1e-8) then
+            print *, "Error! Double value should be",expected_values(i)," not ",child%to_double(), "delta of ", child%to_double()-expected_values(i)
+            stop 1
+        end if
+        call iterator%next()
+        i = i + 1
+    end do
+    ! Iterate 7 times but 8 increments
+    if (i /= 8) then
+        print *, "Error! Failed to iterator over all child nodes of 'key'. Iterated ",i
+        stop 1
+    end if
+
+
+    call child%destroy()
+    call node%destroy()
+    call iterator%destroy()
     call interp%destroy()
     print *, "--- completed"
 end subroutine
