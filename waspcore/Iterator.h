@@ -13,12 +13,12 @@ namespace wasp
 //---------------------------------------------------------------------------//
 /**
  * @brief Default no-op push functor
- * Interface requires 
+ * Interface requires
  * 1. Given a node, what is the condition for pushing
  * 2. Given a node, logic to push onto the stack and continue iterating
  */
 struct DefaultPush
-{   
+{
     // Never push the node onto the iteration stack
     template<class Node>
     bool operator() (const Node& n) const
@@ -30,7 +30,7 @@ struct DefaultPush
     template<class Data, class Node>
     bool node(Data& d, const Node& n)
     {
-        wasp_not_implemented("Node Iterator Default Push does nothing"); 
+        wasp_not_implemented("Node Iterator Default Push does nothing");
         d.push_back({n,0});
         return false; // should iterator continue
     }
@@ -39,8 +39,8 @@ struct DefaultPush
 //---------------------------------------------------------------------------//
 /**
  * @brief When a File include is encountered, iterate through children
- * This push logic identifies wasp::FILE typed nodes and pushs into subtree 
- * so that iteration can take place on the nested nodes as if they were 
+ * This push logic identifies wasp::FILE typed nodes and pushs into subtree
+ * so that iteration can take place on the nested nodes as if they were
  * the in-place children of the current node
  */
 struct FilePush
@@ -52,22 +52,22 @@ struct FilePush
         // there must be an associated document interpreter
         // and the nested file has nodes to iterate on
         auto interp = n.node_pool()->document(n.node_index());
-        return n.type() == wasp::FILE 
+        return n.type() == wasp::FILE
         && interp != nullptr
         && interp->root().child_count() > 0;
     }
 
     template<class Data, class Node>
     bool node(Data& d, const Node& n)
-    {   
+    {
         // Must have an associated interpreter for nested document
         // in order to obtain the root of the document (the node to be pushed)
         auto nested_interp = n.node_pool()->document(n.node_index());
         wasp_require(nested_interp != nullptr);
         Node root = nested_interp->root();
- 
+
         wasp_check(root.child_count() > 0);
-        // The file construct obtains the root     
+        // The file construct obtains the root
         d.push_back({root,0});
         // If child at 0 is another include, iteration needs to continue
         return operator()(root.child_at(0));
@@ -89,7 +89,7 @@ class WASP_PUBLIC Iterator
     using size_type = typename std::vector<Node>::size_type;
     // Pair of Node and the current child index
     using Data = std::vector<std::pair<Node,size_type>>;
-    // Creates a null or 'end' iterator... i.e., using the iterator in 
+    // Creates a null or 'end' iterator... i.e., using the iterator in
     // bool expression will equate to false.
     Iterator(){}
     // Initialize the iterator to iterate the children of the given node
@@ -99,10 +99,10 @@ class WASP_PUBLIC Iterator
         if (n.child_count() == 0) return;
 
         m_stack.push_back({n, 0});
-        
+
         // Determine if first child node should actually be pushed into for iterating
         // E.g., the first child is a file include that needs to be iterated prior to
-        // iteration of siblings... this include could be arbitrarily deep        
+        // iteration of siblings... this include could be arbitrarily deep
         auto top = m_stack.back().first;
         auto child = top.child_at(m_stack.back().second);
         find_start(child);
@@ -126,7 +126,12 @@ class WASP_PUBLIC Iterator
     {
         return m_stack == b.data();
     }
-    bool operator!=(const Iterator& b) const 
+    Iterator& operator=(const Iterator& b)
+    {
+        m_stack = b.m_stack;
+        return *this;
+    }
+    bool operator!=(const Iterator& b) const
     {
         return !(*this == b);
     }
@@ -149,18 +154,19 @@ class WASP_PUBLIC Iterator
         const auto& current = m_stack.back();
         const Node& n = current.first;
         auto child_index = current.second;
-        
+
         wasp_check(child_index < n.child_count());
         return n.child_at(child_index);
     }
 
     // This iterator is valid if the stack is not empty
-    operator bool() const {return !m_stack.empty();}
+    operator bool() const {return valid();}
+    bool valid() const {return !m_stack.empty();}
 
     // Iterator to next child node
     Iterator& next();
-    
-    // Obtain the data stack    
+
+    // Obtain the data stack
     const Data& data() const {return m_stack;}
 
   private:
@@ -211,7 +217,7 @@ Iterator<Node, Push>& Iterator<Node, Push>::next()
             if (m_push.node(m_stack, child))
             {
                 // Given the current stack node has been identified as a file
-                // find the starting next node given its child, which 
+                // find the starting next node given its child, which
                 // could also be a nested include
                 child = m_stack.back().first.child_at(m_stack.back().second);
                 find_start(child);
@@ -222,7 +228,7 @@ Iterator<Node, Push>& Iterator<Node, Push>::next()
         {
             keep_searching = false;
         }
-        
+
     } while(keep_searching);
     return *this;
 }
