@@ -307,4 +307,46 @@ std::string xml_escape_name(const std::string& src)
     }
     return dst.str();
 }  // xml_escape_name
+
+double computeStandardDeviation(const std::vector<size_t>& data, double mean){
+    double variance = 0.0;
+    for (size_t val : data) {
+        variance += (val - mean) * (val - mean);
+    }
+    return data.empty() ? 0.0 : std::sqrt(variance / data.size());
 }
+double computeMedian(std::vector<size_t> data) {
+    if (data.empty()) return 0.0;
+    std::sort(data.begin(), data.end());
+    size_t n = data.size();
+    if (n % 2 == 0)
+        return (data[n / 2 - 1] + data[n / 2]) / 2.0;
+    else
+        return data[n / 2];
+}
+void ParseTreeStats::print(std::ostream& out) const
+{
+    out << "=== Parse Tree Statistics ===\n";
+    out << "Total Nodes:        " << totalNodes << "\n";
+    out << "Max Depth:          " << maxDepth << "\n";
+    out << "Leaf Nodes:         " << leafNodes << "\n\n";
+
+    if (leafNodes > 0) {
+        double mean = static_cast<double>(totalLeafDataLength) / leafNodes;
+        double stddev = computeStandardDeviation(leafDataLengths, mean);
+        double median = computeMedian(leafDataLengths);
+
+        out << "Leaf Data Lengths:\n";
+        out << "  Min:             " << minLeafDataLength << "\n";
+        out << "  Max:             " << maxLeafDataLength << "\n";
+        out << "  Mean (Average):  " << mean << "\n";
+        out << "  Median:          " << median << "\n";
+        out << "  Std Dev:         " << stddev << "\n\n";
+    }
+
+    out << "Decorative Nodes:\n";
+    out << "  Total:           " << decorativeNodes << "\n";
+    out << "  Leaf:            " << decorativeLeafNodes << "\n";
+    out << "  Non-Leaf:        " << decorativeNonLeafNodes << "\n";
+}
+} // namespace wasp

@@ -143,6 +143,12 @@ IF ( wasp_ENABLE_wasphit )
       NOEXESUFFIX
       INSTALLABLE
     )
+    TRIBITS_ADD_EXECUTABLE(hitsummarize
+      SOURCES hitsummarize.cpp
+      NOEXEPREFIX
+      NOEXESUFFIX
+      INSTALLABLE
+    )
 ENDIF()
 IF ( wasp_ENABLE_waspson )
     TRIBITS_ADD_EXECUTABLE(sonlist

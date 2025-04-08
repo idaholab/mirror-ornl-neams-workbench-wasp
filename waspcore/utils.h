@@ -11,6 +11,7 @@
 #include <iomanip>
 #include <stdio.h>  // windows exponent configure
 #include <memory>
+#include <limits>
 #include <vector>
 #include "waspcore/decl.h"
 #include "waspcore/wasp_node.h"
@@ -872,7 +873,7 @@ TAdapter findChild( TAdapter node , size_t start , size_t end ,
     }
 }
 
-// Test utility function for checking interpreter diagnostic 
+// Test utility function for checking interpreter diagnostic
 #define ASSERT_DIAGNOSTICS(interpreter, expected_errors)              \
     {                                                                 \
         std::stringstream actual_errors;                             \
@@ -880,5 +881,65 @@ TAdapter findChild( TAdapter node , size_t start , size_t end ,
         ASSERT_EQ(expected_errors.str(), actual_errors.str());        \
     }
 
+//
+// Parse tree summary
+//
+
+double WASP_PUBLIC computeStandardDeviation(const std::vector<size_t>& data, double mean);
+
+double WASP_PUBLIC computeMedian(std::vector<size_t> data);
+
+struct WASP_PUBLIC ParseTreeStats {
+    int totalNodes = 0;
+    int leafNodes = 0;
+    int maxDepth = 0;
+
+    // Leaf data lengths
+    size_t totalLeafDataLength = 0;
+    size_t minLeafDataLength = std::numeric_limits<size_t>::max();
+    size_t maxLeafDataLength = 0;
+    std::vector<size_t> leafDataLengths;
+
+    // Decorative node stats
+    int decorativeNodes = 0;
+    int decorativeLeafNodes = 0;
+    int decorativeNonLeafNodes = 0;
+
+    void print(std::ostream& out) const;
+};
+template<class TAdapter>
+void WASP_PUBLIC calculateParseTreeStatistics(TAdapter& node, ParseTreeStats& stats, int currentDepth = 0) {
+    stats.totalNodes++;
+    if (currentDepth > stats.maxDepth)
+        stats.maxDepth = currentDepth;
+
+    bool isDecorative = node.is_decorative();
+    if (isDecorative)
+        stats.decorativeNodes++;
+
+    if (node.is_leaf()) {
+        stats.leafNodes++;
+
+        if (isDecorative)
+            stats.decorativeLeafNodes++;
+
+        std::string content = node.data();
+        size_t len = content.length();
+
+        stats.totalLeafDataLength += len;
+        stats.minLeafDataLength = std::min(stats.minLeafDataLength, len);
+        stats.maxLeafDataLength = std::max(stats.maxLeafDataLength, len);
+        stats.leafDataLengths.push_back(len);
+    } else {
+        if (isDecorative)
+            stats.decorativeNonLeafNodes++;
+
+        for (int i = 0; i < node.child_count(); ++i) {
+            TAdapter child = node.child_at(i);
+            calculateParseTreeStatistics(child, stats, currentDepth + 1);
+        }
+    }
 }
+
+} // namespace wasp
 #endif
