@@ -1,0 +1,19 @@
+<generate name="Utils">
+    <include_relative name="waspcore/utils.h"/>
+    <include_relative name="waspcore/decl.h"/>
+    <using_namespace name="wasp"/>
+    <class name="ParseTreeStats">
+        <method name="incrementTotalNodeCount" />
+        <method name="incrementLeafNodeCount" />
+        <method name="updateMaxDepth">
+            <param name="depth" type="int"/>
+        </method>
+        <method name="updateLeafDataLengths">
+            <param name="len" type="size_t"/>
+        </method>
+        <method name="incrementDecorativeNodeCount" />
+        <method name="incrementDecorativeLeafNodeCount" />
+        <method name="incrementDecorativeNonLeafNodeCount" />
+        <method name="print"/>
+    </class>
+</generate>

@@ -26,6 +26,7 @@ SET(SOURCES
   DiagnosticVectorInterface.cpp
   HITInterpreterInterface.cpp
   HITNodeViewInterface.cpp
+  UtilsInterface.cpp
 )
 
 install(FILES ${HEADERS}
@@ -60,6 +61,8 @@ SET(FSOURCE
   HITInterpreter_M.f90
   HITNodeView_I.f90
   HITNodeView_M.f90
+  Utils_I.f90
+  Utils_M.f90
 )
 
 TRIBITS_ADD_LIBRARY(waspfortran

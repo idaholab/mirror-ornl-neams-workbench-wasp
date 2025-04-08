@@ -5,6 +5,7 @@ program hitinterpreter
     USE Diagnostic_M
     USE DiagnosticVector_M
     USE HITNodeView_M
+    USE Utils_M
     implicit none
     call testInterpreter()
     call testDiagnostic()
@@ -13,8 +14,68 @@ program hitinterpreter
     call testNodeIterator()
     call testFileIncludeBasic()
     ! call exampleProgramInputProcessor()
+    ! call statsbenchmark()
     contains
 
+recursive subroutine calculateParseTreeStatistics(node, stats, currentDepth)
+    implicit none
+    type(HITNodeView) :: node, child
+    type(ParseTreeStats) :: stats
+    integer(C_INT) :: currentDepth
+    integer(C_SIZE_T) :: i, length
+    logical(C_BOOL) :: isDecorative
+    character(len=100) :: buffer
+
+    call stats%incrementTotalNodeCount()
+    call stats%updateMaxDepth(currentDepth)
+
+    isDecorative = node%is_decorative()
+    if (isDecorative) call stats%incrementDecorativeNodeCount()
+
+    if (node%is_leaf()) then
+        call stats%incrementLeafNodeCount()
+
+        if (isDecorative) call stats%incrementDecorativeLeafNodeCount()
+        call node%data(buffer)
+        length = len(trim(buffer))
+        call stats%updateLeafDataLengths(length)
+    else
+        if (isDecorative) call stats%incrementDecorativeNonLeafNodeCount()
+        call child%initialize()
+        do i = 1, node%child_count()
+            call node%child_at(child, i)
+            call calculateParseTreeStatistics(child, stats, currentDepth+1)
+        enddo
+        call child%destroy()
+    endif
+end subroutine
+subroutine statsbenchmark()
+    implicit none
+    type(DefaultHITInterpreter) :: interp;
+    type(HITNodeView) :: node, child
+    type(ParseTreeStats) :: stats
+    character(len=256) :: path
+
+    print *, " -- statsbenchmark"
+    call interp%initialize();
+    call get_command_argument(1, path)
+    print *, "Benchmarking "//trim(path)
+    if( .not.interp%parseFile(trim(path)) ) then
+        print *,"***Error : Failed  array!"
+        stop 1
+    end if
+
+    ! Allocate node, stats memory
+    call node%initialize()
+    call stats%initialize()
+    call interp%root(node)
+    call calculateParseTreeStatistics(node, stats, 0)
+    call stats%print()
+
+    call stats%destroy()
+    call node%destroy()
+    call interp%destroy()
+end subroutine
 recursive subroutine traverseNode(node)
     implicit none
     type(HITNodeView) :: node, child
@@ -104,7 +165,7 @@ subroutine exampleProgramInputProcessor()
 "           5 6'"//C_NEW_LINE// &
 "    [nested] ip=95141.3 tni=73 rts=txet[]"//C_NEW_LINE// &
 "[]") ) then
-        print *,"***Error : Failed parsing array!"
+        print *,"***Error : Failed parsing input with various constructs!"
         stop 1
     end if
     ! Root node, containing children comment and object
@@ -145,7 +206,7 @@ subroutine testInterpreter()
     ! /key/' (')
 
     if( .not.interp%parseString("key='1 2 3.14159'") ) then
-        print *,"***Error : Failed parsing array!"
+        print *,"***Error : Failed parsing key-array!"
         stop 1
     end if
     node_index = interp%root_index()
@@ -316,7 +377,7 @@ subroutine testNodeView()
     ! /key/' (')
 
     if( .not.interp%parseString("key='1 2 3.14159'") ) then
-        print *,"***Error : Failed parsing array!"
+        print *,"***Error : Failed parsing key-array!"
         stop 1
     end if
     ! Allocate node memory
@@ -429,7 +490,7 @@ subroutine testNodeIterator()
     ! /key/' (')
 
     if( .not.interp%parseString("key='1 2 3.141592'") ) then
-        print *,"***Error : Failed parsing array!"
+        print *,"***Error : Failed parsing key-array!"
         stop 1
     end if
     ! Allocate node and iterator memory
@@ -545,7 +606,7 @@ subroutine testFileIncludeBasic()
     close(io)
 
     if( .not.interp%parseString("!include key-value.i") ) then
-        print *,"***Error : Failed parsing array!"
+        print *,"***Error : Failed parsing include of key-array!"
         stop 1
     end if
 

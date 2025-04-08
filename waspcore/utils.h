@@ -894,45 +894,56 @@ struct WASP_PUBLIC ParseTreeStats {
     int leafNodes = 0;
     int maxDepth = 0;
 
+    void incrementTotalNodeCount() {totalNodes++;}
+    void incrementLeafNodeCount() {leafNodes++;}
+    void updateMaxDepth(int depth) {if (depth > maxDepth) maxDepth = depth;}
+
     // Leaf data lengths
     size_t totalLeafDataLength = 0;
     size_t minLeafDataLength = std::numeric_limits<size_t>::max();
     size_t maxLeafDataLength = 0;
     std::vector<size_t> leafDataLengths;
 
+    void updateLeafDataLengths(size_t len) {
+        totalLeafDataLength += len;
+        minLeafDataLength = std::min(minLeafDataLength, len);
+        maxLeafDataLength = std::max(maxLeafDataLength, len);
+        leafDataLengths.push_back(len);
+    }
+
     // Decorative node stats
     int decorativeNodes = 0;
     int decorativeLeafNodes = 0;
     int decorativeNonLeafNodes = 0;
 
-    void print(std::ostream& out) const;
+    void incrementDecorativeNodeCount(){decorativeNodes++;}
+    void incrementDecorativeLeafNodeCount(){decorativeLeafNodes++;}
+    void incrementDecorativeNonLeafNodeCount(){decorativeNonLeafNodes++;}
+
+    void print(std::ostream& out=std::cout) const;
 };
 template<class TAdapter>
 void WASP_PUBLIC calculateParseTreeStatistics(TAdapter& node, ParseTreeStats& stats, int currentDepth = 0) {
-    stats.totalNodes++;
-    if (currentDepth > stats.maxDepth)
-        stats.maxDepth = currentDepth;
+    stats.incrementTotalNodeCount();
+    stats.updateMaxDepth(currentDepth);
 
     bool isDecorative = node.is_decorative();
     if (isDecorative)
-        stats.decorativeNodes++;
+        stats.incrementDecorativeNodeCount();
 
     if (node.is_leaf()) {
-        stats.leafNodes++;
+        stats.incrementLeafNodeCount();
 
         if (isDecorative)
-            stats.decorativeLeafNodes++;
+            stats.incrementDecorativeLeafNodeCount();
 
         std::string content = node.data();
         size_t len = content.length();
+        stats.updateLeafDataLengths(len);
 
-        stats.totalLeafDataLength += len;
-        stats.minLeafDataLength = std::min(stats.minLeafDataLength, len);
-        stats.maxLeafDataLength = std::max(stats.maxLeafDataLength, len);
-        stats.leafDataLengths.push_back(len);
     } else {
         if (isDecorative)
-            stats.decorativeNonLeafNodes++;
+            stats.incrementDecorativeNonLeafNodeCount();
 
         for (int i = 0; i < node.child_count(); ++i) {
             TAdapter child = node.child_at(i);
