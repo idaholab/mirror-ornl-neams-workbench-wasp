@@ -60,7 +60,7 @@ int main(int argc, char* argv[])
         wasp_timer_start(tree_summary_time);
         HITNodeView root = interpreter.root();
         calculateParseTreeStatistics(root, stats);
-        wasp_timer_stop(parse_time);
+        wasp_timer_stop(tree_summary_time);
         wasp_timer_block(std::cout
                          << "Tree Summary Timer duration: " << tree_summary_time.duration()
                          << " nanoseconds with " << tree_summary_time.intervals()
