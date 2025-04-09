@@ -56,7 +56,7 @@ bool EDDINodeView::operator<(const EDDINodeView& b) const
 }
 
 EDDINodeView EDDINodeView::parent() const
-{    
+{
     return wasp::fe_parent<EDDINodeView, AbstractInterpreter>(*this);
 }
 
@@ -69,6 +69,11 @@ bool EDDINodeView::is_leaf() const
 {
     NodeView view(node_index(), *node_pool());
     return view.is_leaf();
+}
+
+bool EDDINodeView::is_named(const char * name, bool case_insensitive) const
+{
+    return wasp::is_named(*this, name, case_insensitive);
 }
 
 bool EDDINodeView::is_decorative() const
@@ -90,7 +95,7 @@ bool EDDINodeView::is_type_decorative(std::size_t t)
         case wasp::TERM:
         case wasp::BLANK_LINE:
             return true;
-    }    
+    }
     return false;
 }
 
@@ -122,7 +127,7 @@ EDDINodeView EDDINodeView::id_child() const {
 }
 
 EDDINodeView::Collection EDDINodeView::non_decorative_children() const
-{    
+{
     return wasp::fe_non_decorative_children(*this);
 }
 

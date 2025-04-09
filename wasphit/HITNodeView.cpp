@@ -50,6 +50,11 @@ bool HITNodeView::is_leaf() const
     return view.is_leaf();
 }
 
+bool HITNodeView::is_named(const char * name, bool case_insensitive) const
+{
+    return wasp::is_named(*this, name, case_insensitive);
+}
+
 bool HITNodeView::is_decorative() const
 {
     auto t = type();

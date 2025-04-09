@@ -92,6 +92,8 @@ class WASP_PUBLIC DDINodeView
 
     bool is_leaf() const;
 
+    bool is_named(const char * name, bool case_insensitive=false) const;
+
     /**
      * @brief is_declarator determine if this node represents a declarator
      * @return true, iff the node represents a declarator

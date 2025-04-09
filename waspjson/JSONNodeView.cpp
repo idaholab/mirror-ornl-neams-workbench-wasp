@@ -63,6 +63,11 @@ bool JSONNodeView::is_leaf() const
     return view.is_leaf();
 }
 
+bool JSONNodeView::is_named(const char * name, bool case_insensitive) const
+{
+    return wasp::is_named(*this, name, case_insensitive);
+}
+
 bool JSONNodeView::is_decorative() const
 {
     auto t = type();

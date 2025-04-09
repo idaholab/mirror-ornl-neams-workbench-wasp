@@ -179,6 +179,11 @@ bool NodeView::is_leaf() const
     return m_pool->is_leaf(m_node_index);
 }
 
+bool NodeView::is_named(const char * name, bool case_insensitive) const
+{
+    return wasp::is_named(*this, name, case_insensitive);
+}
+
 NodeView::Collection NodeView::non_decorative_children() const
 {
     return wasp::non_decorative_children(*this);

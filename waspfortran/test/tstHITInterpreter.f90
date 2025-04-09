@@ -403,6 +403,25 @@ subroutine testNodeView()
 
     ! Re-use current node memory for examining 'key' node
     call node%child_at(node, 1_8)
+
+    ! Test name
+    if (.not.node%is_named("key")) then
+        print *, "Error! Node should be named 'key'!"
+        stop 1
+    end if
+    if (node%is_named("not-key")) then
+        print *, "Error! node should not be named 'not-key'!"
+        stop 1
+    end if
+    if (.not.node%is_named_ignore_case("KEY")) then
+        print *, "Error! node should be named 'KEY' case insensitive!"
+        stop 1
+    end if
+    if (node%is_named_ignore_case("NOT-KEY")) then
+        print *, "Error! Node should not be named 'NOT-KEY' cas insentitive!"
+        stop 1
+    end if
+
     ! Key should have 7 children [decl, assign, quote, v1, v2, v3 quote]
     if (node%child_count() /= 7) then
         print *, "Unexpected key child count, ", node%child_count()
@@ -413,9 +432,10 @@ subroutine testNodeView()
     call decl%initialize()
     call node%child_at(decl, 1_8)
     if (.not.decl%is_decorative()) then
-        print *, "Error! Declarator should be decorative type"
+        print *, "Error! Declarator should be decorative type!"
         stop 1
     end if
+
 
     ! Child 5 is an integer (2), lets check its value
     ! Allocate value/child node

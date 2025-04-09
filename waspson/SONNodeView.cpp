@@ -71,6 +71,10 @@ bool SONNodeView::is_leaf() const
     NodeView view(node_index(), *node_pool());
     return view.is_leaf();
 }
+bool SONNodeView::is_named(const char * name, bool case_insensitive) const
+{
+    return wasp::is_named(*this, name, case_insensitive);
+}
 
 bool SONNodeView::is_decorative() const
 {

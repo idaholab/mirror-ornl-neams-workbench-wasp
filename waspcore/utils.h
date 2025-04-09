@@ -395,6 +395,24 @@ WASP_PUBLIC void print(std::ostream& out, const TAdapter& node_view)
     print_from(out, *node_view.node_pool(), node_view.node_index(), l, c);
 }
 
+template<class TAdapter>
+WASP_PUBLIC bool is_named(const TAdapter& node_view,
+                         const char* name,
+                         bool case_sensitive=false)
+{
+    if (!case_sensitive)
+    {
+        return std::strcmp(node_view.name(), name) == 0;
+    }
+    const char* node_name = node_view.name();
+
+    for(size_t i = 0; node_name[i] != '\0' || name[i] != '\0'; ++i)
+    {
+        if (tolower(node_name[i]) != tolower(name[i])) return false;
+    }
+    return true;
+}
+
 template<class TAdapter, class DeRef=NullNodeDeRef>
 WASP_PUBLIC typename TAdapter::Collection
 non_decorative_children(const TAdapter& node)

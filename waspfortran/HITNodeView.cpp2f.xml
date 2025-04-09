@@ -5,6 +5,12 @@
     <type_define name="HITNodeIterator" type="wasp::Iterator&lt;wasp::HITNodeView, wasp::FilePush&gt;"/>
     <using_namespace name="wasp"/>
     <class name="HITNodeView" >
+        <method name="is_named" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="is_named_ignore_case" cname="is_named" return_type="bool" >
+            <param name="name" type="char*" ctype="name, true);//"/>
+        </method>
         <method name="name" return_type="char*"/>
         <method name="data" return_type="string"/>
         <method name="begin" ctype="iterator->operator=">
