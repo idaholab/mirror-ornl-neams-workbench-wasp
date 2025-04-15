@@ -48,8 +48,8 @@
         <method name="to_checked_double" return_type="double" cname="to_double">
             <param name="ok" type="bool" ctype="&amp;"/>
         </method>
-        <!-- <method name="to_string" return_type="string"/>
-        <method name="last_as_string" return_type="string"/>  -->
+        <method name="to_string" return_type="string"/>
+
     </class>
     <class name="HITNodeIterator">
         <method name="next" />
