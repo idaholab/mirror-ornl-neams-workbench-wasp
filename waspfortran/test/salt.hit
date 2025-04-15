@@ -1,0 +1,25 @@
+# Favorite salt
+[salt]
+    id = LaF
+    MeltTemp = 1121.2
+    MolecularWeight = 25.9394
+    BoilTemp = 2512
+    [Density]
+        A = 2.37
+        B = 5.0e-4
+        MinTemp = 1123.6
+        MaxTemp = 1367.5
+    []
+[]
+[salt]
+    id =  NaF
+    MolecularWeight = 41.9882
+    MeltTemp = 1268
+    BoilTemp = 1978
+    [Density]
+        A = 2.76
+        B = 6.36e-4
+        MinTemp = 1273
+        MaxTemp = 1373
+    []
+[]
