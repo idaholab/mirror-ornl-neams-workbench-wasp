@@ -44,7 +44,7 @@ contains
         do while(it%valid())
             call it%get(child)
             if (child%is_named("MinTemp")) then
-                this%m_maxT = node%to_double()
+                this%m_maxT = child%to_double()
             else if (child%is_named("MaxTemp")) then
                 this%m_minT = child%to_double()
             else if (child%is_named("A")) then
