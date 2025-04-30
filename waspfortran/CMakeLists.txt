@@ -64,6 +64,18 @@ SET(FSOURCE
   Utils_I.f90
   Utils_M.f90
 )
+SET(FMOD_FILES
+  ${CMAKE_CURRENT_BINARY_DIR}/diagnostic_i.mod
+  ${CMAKE_CURRENT_BINARY_DIR}/diagnostic_m.mod
+  ${CMAKE_CURRENT_BINARY_DIR}/diagnosticvector_i.mod
+  ${CMAKE_CURRENT_BINARY_DIR}/diagnosticvector_m.mod
+  ${CMAKE_CURRENT_BINARY_DIR}/hitinterpreter_i.mod
+  ${CMAKE_CURRENT_BINARY_DIR}/hitinterpreter_m.mod
+  ${CMAKE_CURRENT_BINARY_DIR}/hitnodeview_i.mod
+  ${CMAKE_CURRENT_BINARY_DIR}/hitnodeview_m.mod
+  ${CMAKE_CURRENT_BINARY_DIR}/utils_i.mod
+  ${CMAKE_CURRENT_BINARY_DIR}/utils_m.mod
+)
 
 TRIBITS_ADD_LIBRARY(waspfortran
       SOURCES ${FSOURCE}
@@ -72,7 +84,8 @@ TRIBITS_ADD_LIBRARY(waspfortran
 SET_TARGET_PROPERTIES(waspfortran
      PROPERTIES  LINKER_LANGUAGE  Fortran )
 
-#
+INSTALL(FILES ${FMOD_FILES} DESTINATION lib)
+
 # Add test directory
 TRIBITS_ADD_TEST_DIRECTORIES(test)
 
