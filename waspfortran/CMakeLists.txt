@@ -64,18 +64,7 @@ SET(FSOURCE
   Utils_I.f90
   Utils_M.f90
 )
-SET(FMOD_FILES
-  ${CMAKE_CURRENT_BINARY_DIR}/diagnostic_i.mod
-  ${CMAKE_CURRENT_BINARY_DIR}/diagnostic_m.mod
-  ${CMAKE_CURRENT_BINARY_DIR}/diagnosticvector_i.mod
-  ${CMAKE_CURRENT_BINARY_DIR}/diagnosticvector_m.mod
-  ${CMAKE_CURRENT_BINARY_DIR}/hitinterpreter_i.mod
-  ${CMAKE_CURRENT_BINARY_DIR}/hitinterpreter_m.mod
-  ${CMAKE_CURRENT_BINARY_DIR}/hitnodeview_i.mod
-  ${CMAKE_CURRENT_BINARY_DIR}/hitnodeview_m.mod
-  ${CMAKE_CURRENT_BINARY_DIR}/utils_i.mod
-  ${CMAKE_CURRENT_BINARY_DIR}/utils_m.mod
-)
+
 
 TRIBITS_ADD_LIBRARY(waspfortran
       SOURCES ${FSOURCE}
@@ -84,7 +73,14 @@ TRIBITS_ADD_LIBRARY(waspfortran
 SET_TARGET_PROPERTIES(waspfortran
      PROPERTIES  LINKER_LANGUAGE  Fortran )
 
-INSTALL(FILES ${FMOD_FILES} DESTINATION lib)
+# Module files are not present at the time of configuration
+# so glob and copy them at the time of installation.
+# However, the CMAKE_CURRENT_BINARY_DIR at the time of install
+# is no longer this package's directory, so include waspfortan
+INSTALL(CODE [[
+     FILE(GLOB _mod_files "${CMAKE_CURRENT_BINARY_DIR}/waspfortran/*.mod")
+     FILE(COPY ${_mod_files} DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/")
+     ]])
 
 # Add test directory
 TRIBITS_ADD_TEST_DIRECTORIES(test)
