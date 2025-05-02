@@ -120,6 +120,8 @@ class WASP_PUBLIC NodeView
 
     bool is_named(const char * name, bool case_insensitive=false) const;
 
+    bool name_starts_with(const char * name, bool case_insensitive=false) const;
+
     /**
      * @brief is_declarator default NodeView interface implementation
      * @return true if the type is 'DECL'

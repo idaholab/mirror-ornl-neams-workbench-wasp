@@ -401,9 +401,9 @@ WASP_PUBLIC void print(std::ostream& out, const TAdapter& node_view)
 template<class TAdapter>
 WASP_PUBLIC bool is_named(const TAdapter& node_view,
                          const char* name,
-                         bool case_sensitive=false)
+                         bool case_insensitive=false)
 {
-    if (!case_sensitive)
+    if (!case_insensitive)
     {
         return std::strcmp(node_view.name(), name) == 0;
     }
@@ -415,7 +415,26 @@ WASP_PUBLIC bool is_named(const TAdapter& node_view,
     }
     // Ensure both names were fully compared
     return (node_name[i] == '\0' && name[i] == '\0');
+}
 
+template<class TAdapter>
+WASP_PUBLIC bool name_starts_with(const TAdapter& node_view,
+                         const char* name,
+                         bool case_insensitive=false)
+{
+    const char* node_name = node_view.name();
+    size_t i = 0;
+    for(; node_name[i] != '\0' && name[i] != '\0'; ++i)
+    {
+        if (case_insensitive)
+        {
+            if (tolower(node_name[i]) != tolower(name[i])) return false;
+        }
+        else if (node_name[i] != name[i]) return false;
+    }
+    // Ensure 'name' was fully compared
+    // indicating node_view was fully traversed as equal
+    return name[i] == '\0';
 }
 
 template<class TAdapter, class DeRef=NullNodeDeRef>

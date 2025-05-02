@@ -11,6 +11,12 @@
         <method name="is_named_ignore_case" cname="is_named" return_type="bool" >
             <param name="name" type="char*" ctype="name, true);//"/>
         </method>
+        <method name="name_starts_with" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="name_starts_with_ignore_case" cname="name_starts_with" return_type="bool" >
+            <param name="name" type="char*" ctype="name, true);//"/>
+        </method>
         <method name="name" return_type="char*"/>
         <method name="data" return_type="string"/>
         <method name="begin" ctype="iterator->operator=">

@@ -426,10 +426,23 @@ subroutine testNodeView()
         print *, "Error! node should not be named 'K' case insensitive!"
         stop 1
     end if
+
+    if (.not.node%name_starts_with_ignore_case("K")) then
+        print *, "Error! node should start with 'K' case insensitive!"
+        stop 1
+    end if
+
+    if (node%name_starts_with("K")) then
+        print *, "Error! node should start with 'K' case sensitive!"
+        stop 1
+    end if
+
     if (node%is_named_ignore_case("NOT-KEY")) then
         print *, "Error! Node should not be named 'NOT-KEY' cas insentitive!"
         stop 1
     end if
+
+
 
     ! Key should have 7 children [decl, assign, quote, v1, v2, v3 quote]
     if (node%child_count() /= 7) then

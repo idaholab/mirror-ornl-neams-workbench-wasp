@@ -94,6 +94,8 @@ class WASP_PUBLIC HaliteNodeView
 
     bool is_named(const char * name, bool case_insensitive=false) const;
 
+    bool name_starts_with(const char * name, bool case_insensitive=false) const;
+
     /**
      * @brief is_declarator determine if this node represents a declarator
      * @return true, iff the node represents a declarator

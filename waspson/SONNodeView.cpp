@@ -76,6 +76,11 @@ bool SONNodeView::is_named(const char * name, bool case_insensitive) const
     return wasp::is_named(*this, name, case_insensitive);
 }
 
+bool SONNodeView::name_starts_with(const char * name, bool case_insensitive) const
+{
+    return wasp::name_starts_with(*this, name, case_insensitive);
+}
+
 bool SONNodeView::is_decorative() const
 {
     auto t = type();

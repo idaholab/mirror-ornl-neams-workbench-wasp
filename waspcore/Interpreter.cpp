@@ -184,6 +184,11 @@ bool NodeView::is_named(const char * name, bool case_insensitive) const
     return wasp::is_named(*this, name, case_insensitive);
 }
 
+bool NodeView::name_starts_with(const char * name, bool case_insensitive) const
+{
+    return wasp::name_starts_with(*this, name, case_insensitive);
+}
+
 NodeView::Collection NodeView::non_decorative_children() const
 {
     return wasp::non_decorative_children(*this);
