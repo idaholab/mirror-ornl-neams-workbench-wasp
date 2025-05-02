@@ -409,12 +409,21 @@ subroutine testNodeView()
         print *, "Error! Node should be named 'key'!"
         stop 1
     end if
+    ! Test different length - short
+    if (node%is_named("k")) then
+        print *, "Error! Node should not be named 'k'!"
+        stop 1
+    end if
     if (node%is_named("not-key")) then
         print *, "Error! node should not be named 'not-key'!"
         stop 1
     end if
     if (.not.node%is_named_ignore_case("KEY")) then
         print *, "Error! node should be named 'KEY' case insensitive!"
+        stop 1
+    end if
+    if (node%is_named_ignore_case("K")) then
+        print *, "Error! node should not be named 'K' case insensitive!"
         stop 1
     end if
     if (node%is_named_ignore_case("NOT-KEY")) then
