@@ -2,6 +2,7 @@
 #define WASP_UTILS_H
 #include "waspcore/wasp_bug.h"
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
 #include <cstdlib>
 #include <string>
@@ -180,35 +181,37 @@ template<>
 inline WASP_PUBLIC void
 to_type<int>(int& result, const std::string& data, bool* ok)
 {
-    try
-    {
-        result = std::stoi(data.c_str());
-        if (ok)
-            *ok = true;
+    char* end;
+    errno = 0;
+    long lresult = std::strtol(data.c_str(), &end, 10);
+
+    if (errno == ERANGE || lresult > std::numeric_limits<int>::max()
+        || lresult < std::numeric_limits<int>::min()) {
+        if (ok) *ok = false;
+    } else if (end == data.c_str() || *end != '\0') {
+        if (ok) *ok = false;
+    } else {
+        if (ok) *ok = true;
     }
-    catch (...)
-    {
-        result = 0;
-        if (ok)
-            *ok = false;
-    }
+    result = static_cast<int>(lresult);
 }
 template<>
 inline WASP_PUBLIC void
 to_type<double>(double& result, const std::string& data, bool* ok)
 {
-    try
-    {
-        result = std::stod(data.c_str());
-        if (ok)
-            *ok = true;
+    char* end;
+    errno = 0;
+    auto ldresult = std::strtold(data.c_str(), &end);
+
+    if (errno == ERANGE || ldresult > std::numeric_limits<double>::max()
+        || ldresult < std::numeric_limits<double>::min()) {
+        if (ok) *ok = false;
+    } else if (end == data.c_str() || *end != '\0') {
+        if (ok) *ok = false;
+    } else {
+        if (ok) *ok = true;
     }
-    catch (...)
-    {
-        result = 0.0;
-        if (ok)
-            *ok = false;
-    }
+    result = static_cast<double>(ldresult);
 }
 
 template<typename T>
@@ -405,12 +408,14 @@ WASP_PUBLIC bool is_named(const TAdapter& node_view,
         return std::strcmp(node_view.name(), name) == 0;
     }
     const char* node_name = node_view.name();
-
-    for(size_t i = 0; node_name[i] != '\0' || name[i] != '\0'; ++i)
+    size_t i = 0;
+    for(; node_name[i] != '\0' && name[i] != '\0'; ++i)
     {
         if (tolower(node_name[i]) != tolower(name[i])) return false;
     }
-    return true;
+    // Ensure both names were fully compared
+    return (node_name[i] == '\0' && name[i] == '\0');
+
 }
 
 template<class TAdapter, class DeRef=NullNodeDeRef>
