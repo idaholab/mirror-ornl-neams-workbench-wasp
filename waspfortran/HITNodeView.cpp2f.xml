@@ -54,6 +54,10 @@
         <method name="to_checked_double" return_type="double" cname="to_double">
             <param name="ok" type="bool" ctype="&amp;"/>
         </method>
+        <method name="to_bool" return_type="bool"/>
+        <method name="to_checked_bool" return_type="bool" cname="to_bool">
+            <param name="ok" type="bool" ctype="&amp;"/>
+        </method>
         <method name="to_string" return_type="string"/>
 
     </class>

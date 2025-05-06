@@ -1,4 +1,5 @@
 #include "waspcore/utils.h"
+#include <cctype>
 #include <fstream>
 
 namespace wasp
@@ -20,6 +21,13 @@ bool load_file(const std::string& path, std::stringstream& s)
         first = false;
     }
     return f.eof() && !f.bad();
+}
+
+std::string lowercase(std::string data)
+{
+    std::transform(data.begin(), data.end(), data.begin(),
+    [](unsigned char c){ return std::tolower(c); });
+    return data;
 }
 
 std::string strip_quotes(const std::string& src)

@@ -5,7 +5,6 @@
 #include <cerrno>
 #include <cmath>
 #include <cstdlib>
-#include <string>
 #include <cstring>
 #include <sstream>
 #include <iostream>
@@ -71,6 +70,13 @@ inline WASP_PUBLIC bool mkdir(const std::string& path)
 }  // mkdir
 
 WASP_PUBLIC bool load_file(const std::string& path, std::stringstream& s);
+
+/**
+ * @brief lowercase
+ * @param s the string to have converted to lower case.
+ * @return a string with all alpha lower cased
+ */
+WASP_PUBLIC std::string lowercase(std::string data);
 
 /**
  * @brief strip_quotes removes single or double quotes

@@ -332,7 +332,8 @@ bool NodeView::to_bool(bool* ok) const
 {
     bool              result = false;
     std::stringstream str;
-    str << std::boolalpha << data();
+    // Trim data to account for true, True, TRUE, .True., etc.
+    str << std::boolalpha << wasp::lowercase(wasp::trim(data(), "."));
     str >> result;
     if (ok)
         *ok = !(str.bad() || str.fail());

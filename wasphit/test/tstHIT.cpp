@@ -32,10 +32,10 @@ TEST(HITInterpreter, int_real)
     std::stringstream tree_print;
     HITNodeView  root_view = interpreter.root();
     ASSERT_FALSE(root_view.is_null());
-    
+
     std::vector<double> expected = {3, 3.1, 1e2, 3.e1, 3.2e3, -3, -3.e1, -3.2E2, 1e23};
-    std::vector<wasp::NODE> expected_type = {wasp::INTEGER, wasp::REAL, wasp::REAL, 
-                                            wasp::REAL, wasp::REAL, wasp::INTEGER, 
+    std::vector<wasp::NODE> expected_type = {wasp::INTEGER, wasp::REAL, wasp::REAL,
+                                            wasp::REAL, wasp::REAL, wasp::INTEGER,
                                             wasp::REAL, wasp::REAL, wasp::STRING};
     ASSERT_EQ(expected.size(), root_view.child_count());
     ASSERT_EQ(expected_type.size(), root_view.child_count());
@@ -46,7 +46,7 @@ TEST(HITInterpreter, int_real)
         auto value_node = root_view.child_at(i).child_at(2);
         SCOPED_TRACE(value_node.data());
         EXPECT_EQ(expected[i], value_node.to_double());
-        EXPECT_EQ(expected_type[i], value_node.token_type()); 
+        EXPECT_EQ(expected_type[i], value_node.token_type());
     }
 }
 TEST(HITInterpreter, int_real_as_keys)
@@ -70,7 +70,7 @@ TEST(HITInterpreter, int_real_as_keys)
     std::stringstream tree_print;
     HITNodeView  root_view = interpreter.root();
     ASSERT_FALSE(root_view.is_null());
-    
+
     std::vector<double> expected = {3, 3.1, 1e2, 3.e1, 3.2e3, -3, -3.e1, -3.2E2, 1e23};
     ASSERT_EQ(expected.size(), root_view.child_count());
 
@@ -83,7 +83,7 @@ TEST(HITInterpreter, int_real_as_keys)
         SCOPED_TRACE(key_node.data());
         EXPECT_EQ(expected[i], key_node.to_double());
         // HIT keys are always recognized as strings
-        EXPECT_EQ(wasp::STRING, key_node.token_type()); 
+        EXPECT_EQ(wasp::STRING, key_node.token_type());
     }
 }
 
@@ -3201,7 +3201,7 @@ TEST(HITInterpreter, missing_object_terminator)
 /GlobalParams/one/two/two_param/= (=)
 /GlobalParams/one/two/two_param/value (200)
 /GlobalParams/one/two/term ([])
-)INPUT"; // TODO 
+)INPUT"; // TODO
     std::stringstream actual_paths;
     interpreter.root().paths(actual_paths);
     ASSERT_EQ(expected_paths, actual_paths.str());
@@ -3835,7 +3835,7 @@ TEST(HITInterpreter, comment_delimiters_within_quotes)
 
 
 /**
- * @brief Test HIT Expression syntax processing 
+ * @brief Test HIT Expression syntax processing
  */
 TEST(HITInterpreter, expression_syntax)
 {
@@ -4112,7 +4112,7 @@ ${${${numslices} height}}
 
 /**
  * @brief Test HIT Expression syntax error processing (unterminated expression)
- * Looking for the matching closing curly brace should result in a 
+ * Looking for the matching closing curly brace should result in a
  * error reaching the end of file
  */
 TEST(HITInterpreter, expression_syntax_error)
@@ -4421,11 +4421,41 @@ TEST(HITInterpreter, dollar_in_param_and_array_values)
 }
 
 /**
+ * @brief Test HIT boolean lgoic
+ */
+TEST(HITInterpreter, to_bool)
+{
+    std::stringstream input;
+    input << "key = true\n"
+          << "key = True\n"
+          << "key = TRUE\n"
+          << "key = .true.\n"
+          << "key = .TRUE.\n"
+          << "key = false\n"
+          << "key = False\n"
+          << "key = FALSE\n"
+          << "key = .false.\n"
+          << "key = .FALSE.\n";
+    DefaultHITInterpreter interpreter;
+    ASSERT_TRUE(interpreter.parse(input));
+    std::vector<bool> expected = {true, true, true, true, true,
+                                false, false, false, false, false};
+    // Loop over all key nodes and ensure
+    ASSERT_EQ(expected.size(), interpreter.root().child_count());
+    for (size_t i = 0; i < expected.size(); ++i)
+    {
+        SCOPED_TRACE(i);
+        HITNodeView child = interpreter.root().child_at(i);
+        ASSERT_EQ(expected[i], child.to_bool());
+    }
+}
+
+/**
  * @brief Test HIT syntax - exp
  */
 TEST(HITInterpreter, expression_w_prefix_and_suffix)
 {
-    std::stringstream input; 
+    std::stringstream input;
     input << "key = 'x_${y=a b c}_z'";
     DefaultHITInterpreter interpreter;
     ASSERT_TRUE(interpreter.parse(input));
@@ -4448,7 +4478,7 @@ TEST(HITInterpreter, expression_w_prefix_and_suffix)
  */
 TEST(HITInterpreter, expression_w_prefix)
 {
-    std::stringstream input; 
+    std::stringstream input;
     input << "key = 'x_${y=a b c}'";
     DefaultHITInterpreter interpreter;
     ASSERT_TRUE(interpreter.parse(input));
@@ -4471,7 +4501,7 @@ TEST(HITInterpreter, expression_w_prefix)
  */
 TEST(HITInterpreter, expression_w_suffix)
 {
-    std::stringstream input; 
+    std::stringstream input;
     input << "key = '${y=a b c}_z'";
     DefaultHITInterpreter interpreter;
     ASSERT_TRUE(interpreter.parse(input));
@@ -4494,7 +4524,7 @@ TEST(HITInterpreter, expression_w_suffix)
  */
 TEST(HITInterpreter, expression_unquoted_w_suffix)
 {
-    std::stringstream input; 
+    std::stringstream input;
     input << "key = ${y=a b c}_z";
     DefaultHITInterpreter interpreter;
     ASSERT_TRUE(interpreter.parse(input));
@@ -4515,7 +4545,7 @@ TEST(HITInterpreter, expression_unquoted_w_suffix)
  */
 TEST(HITInterpreter, expression_unquoted_w_prefix)
 {
-    std::stringstream input; 
+    std::stringstream input;
     input << "key = x_${y=a b c}";
     DefaultHITInterpreter interpreter;
     ASSERT_TRUE(interpreter.parse(input));
@@ -4536,7 +4566,7 @@ TEST(HITInterpreter, expression_unquoted_w_prefix)
  */
 TEST(HITInterpreter, expression_variant)
 {
-    std::stringstream input; 
+    std::stringstream input;
     input << "G2 = ${fparse ${units 505.97 J/(kg*K) -> eV/(g*K)}*ru0*(Temp_-Theta_e_mb)}";
     DefaultHITInterpreter interpreter;
     ASSERT_TRUE(interpreter.parse(input));
@@ -4558,7 +4588,7 @@ TEST(HITInterpreter, expression_variant)
  */
 TEST(HITInterpreter, expression_sandwich_variant)
 {
-    std::stringstream input; 
+    std::stringstream input;
     input << R"INPUT(k1 = x_${a}_y_${b}_z
 k2 = ${a}_y_${b}
 k3 = ${a}_y_${b}${c}
@@ -4687,7 +4717,7 @@ TEST(HITInterpreter, include_scenario_abc)
     // that incorporate the file include logic
     wasp::tree_list(root, actual_list);
     std::stringstream expected_list;
-    // Expected is that 
+    // Expected is that
     // fileA.i includes fileB.i on line 1, nested on line 5
     // and trailing on line 8
     // where fileB.i includes a simple C variable.
@@ -4784,7 +4814,7 @@ TEST(HITInterpreter, missing_value)
     expected_paths.erase(expected_paths.begin());
     std::stringstream actual_paths;
     wasp::node_paths_and_types(document, actual_paths);
-    ASSERT_EQ(expected_paths, actual_paths.str()); 
+    ASSERT_EQ(expected_paths, actual_paths.str());
 }
 
 /**
@@ -4822,12 +4852,12 @@ TEST(HITInterpreter, recovery_missing_value_in_block)
     expected_paths.erase(expected_paths.begin());
     std::stringstream actual_paths;
     wasp::node_paths_and_types(document, actual_paths);
-    ASSERT_EQ(expected_paths, actual_paths.str());    
+    ASSERT_EQ(expected_paths, actual_paths.str());
 }
 
 
 /**
- * @brief Test recovery from missing value following a correct key=value 
+ * @brief Test recovery from missing value following a correct key=value
  * This scenario includes object terminator
  */
 TEST(HITInterpreter, recovery_missing_value_in_block2)
@@ -4876,8 +4906,8 @@ TEST(HITInterpreter, recovery_missing_value_in_block3)
     std::stringstream input;
     input << R"INPUT(
 [block]
-   key1 = 
-   key2 = 3.14159  
+   key1 =
+   key2 = 3.14159
 [])INPUT";
 
     // Check parse success, total node count, child count of document root
@@ -4917,8 +4947,8 @@ TEST(HITInterpreter, recovery_repeated_missing_value_in_block)
     std::stringstream input;
     input << R"INPUT(
 [block]
-   key1 = 
-   key2 = 
+   key1 =
+   key2 =
 [])INPUT";
 
     // Check parse success, total node count, child count of document root
@@ -4957,9 +4987,9 @@ TEST(HITInterpreter, recovery_repeated_missing_value_in_block_with_following)
     std::stringstream input;
     input << R"INPUT(
 [block]
-   key1 = 
+   key1 =
 []
-key2 = 
+key2 =
 )INPUT";
 
     // Check parse success, total node count, child count of document root
@@ -4997,8 +5027,8 @@ TEST(HITInterpreter, recovery_repeated_missing_value_at_root)
 {
     std::stringstream input;
     input << R"INPUT(
-   key1 = 
-   key2 = 
+   key1 =
+   key2 =
 )INPUT";
 
     // Check parse success, total node count, child count of document root
@@ -5066,7 +5096,7 @@ TEST(HITInterpreter, recovery_missing_value_at_root_w_comment)
 TEST(HITInterpreter, recovery_missing_value_in_block_w_comment)
 {
     std::stringstream input;
-    input << R"INPUT([block]        
+    input << R"INPUT([block]
    key1 = # a comment instead of expected value
    key2 = 3.1415
 []
@@ -5138,7 +5168,7 @@ TEST(HITInterpreter, recovery_unclosed_block_without_content)
 TEST(HITInterpreter, recovery_unclosed_block_with_content)
 {
     std::stringstream input;
-    input << R"INPUT([block]        
+    input << R"INPUT([block]
    x=y
 )INPUT";
 
@@ -5303,7 +5333,7 @@ TEST(HITInterpreter, find_node_column_past_document_end)
 
 
 /**
- * @brief Test recovery from missing terminator block with unexpected EOF 
+ * @brief Test recovery from missing terminator block with unexpected EOF
  */
 TEST(HITInterpreter, recovery_missing_value_in_unclosed_block_eof)
 {
@@ -5337,7 +5367,7 @@ stream input:1.1: syntax error, unexpected end of file, expecting block terminat
     ASSERT_EQ(expect_paths_and_types, "\n" + actual_paths_and_types.str());
 }
 /**
- * @brief Test recovery from missing value in a block without a terminator 
+ * @brief Test recovery from missing value in a block without a terminator
  */
 TEST(HITInterpreter, recovery_missing_value_eof)
 {
@@ -5373,7 +5403,7 @@ stream input:1.1: syntax error, unexpected end of file, expecting block terminat
 }
 
 /**
- * @brief Test recovery from missing assign in a block without a terminator 
+ * @brief Test recovery from missing assign in a block without a terminator
  */
 TEST(HITInterpreter, recovery_missing_assign_eof)
 {
@@ -5407,7 +5437,7 @@ stream input:1.1: syntax error, unexpected end of file, expecting block terminat
 }
 
 /**
- * @brief Test recovery from missing assign in a block without a terminator 
+ * @brief Test recovery from missing assign in a block without a terminator
  */
 TEST(HITInterpreter, recovery_partial_block_decl)
 {
@@ -5435,7 +5465,7 @@ stream input:1.5: syntax error, unexpected end of file, expecting ]
     ASSERT_EQ(expect_paths_and_types, "\n" + actual_paths_and_types.str());
 }
 /**
- * @brief Test recovery from missing assign in a block without a terminator 
+ * @brief Test recovery from missing assign in a block without a terminator
  */
 TEST(HITInterpreter, recovery_partial_block_decl_w_nl)
 {
@@ -5464,7 +5494,7 @@ stream input:2.1: syntax error, unexpected end of line, expecting ]
     ASSERT_EQ(expect_paths_and_types, "\n" + actual_paths_and_types.str());
 }
 /**
- * @brief Test recovery from missing assign in a block without a terminator 
+ * @brief Test recovery from missing assign in a block without a terminator
  */
 TEST(HITInterpreter, recovery_partial_block_decl_w_more_data)
 {
@@ -5534,7 +5564,7 @@ stream input:6.1: syntax error, unexpected end of file, expecting block terminat
     ASSERT_EQ(expect_paths_and_types, "\n" + actual_paths_and_types.str());
 }
 /**
- * @brief Test recovery from partial block decl without a terminator 
+ * @brief Test recovery from partial block decl without a terminator
  */
 TEST(HITInterpreter, recovery_partial_block_decl_w_data)
 {
@@ -5570,7 +5600,7 @@ stream input:2.1: syntax error, unexpected end of line, expecting ]
 }
 
 /**
- * @brief Test recovery from missing assign in a block without a terminator 
+ * @brief Test recovery from missing assign in a block without a terminator
  */
 TEST(HITInterpreter, recovery_partial_block_decl_w_moredata_missing_terminator)
 {
@@ -5715,13 +5745,13 @@ stream input:4.2: syntax error, unexpected end of file, expecting object name
 }
 
 /**
- * @brief Test scenarios where a single quote occurs 
+ * @brief Test scenarios where a single quote occurs
  */
 TEST(HITInterpreter, test_quote_after_newline)
 {
     std::stringstream input;
     input << R"INPUT(
-  foo = 
+  foo =
   'bar')INPUT";
 
     std::string expect_paths_and_types = R"(
@@ -5734,7 +5764,7 @@ TEST(HITInterpreter, test_quote_after_newline)
 /foo/'             8 (')
 )";
 
-    
+
     std::stringstream actual_paths_and_types;
     DefaultHITInterpreter interpreter;
     ASSERT_TRUE(interpreter.parse(input));
@@ -5747,13 +5777,13 @@ TEST(HITInterpreter, test_quote_after_newline)
 
 
 /**
- * @brief Test scenarios where a double quote occurs 
+ * @brief Test scenarios where a double quote occurs
  */
 TEST(HITInterpreter, test_dquote_after_newline)
 {
     std::stringstream input;
     input << R"INPUT(
-  foo = 
+  foo =
        "bar")INPUT";
 
     std::string expect_paths_and_types = R"(
@@ -5764,7 +5794,7 @@ TEST(HITInterpreter, test_dquote_after_newline)
 /foo/value        11 ("bar")
 )";
 
-    
+
     std::stringstream actual_paths_and_types;
     DefaultHITInterpreter interpreter;
     ASSERT_TRUE(interpreter.parse(input));
