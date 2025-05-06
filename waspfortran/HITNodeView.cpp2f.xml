@@ -23,7 +23,7 @@
             <param name="iterator" pass="no" type="HITNodeIterator*"/>
         </method>
         <method name="is_decorative" return_type="bool"/>
-
+        <method name="non_decorative_children_count" return_type="size_t"/>
         <method name="is_leaf" return_type="bool"/>
         <method name="is_null" return_type="bool"/>
 
