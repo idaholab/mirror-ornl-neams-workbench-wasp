@@ -370,12 +370,12 @@ class InputObject:
         if enums := self._enums:
             if type(storedResult) is list:
                 for result in storedResult:
-                    if str(result) not in enums:
+                    if str(result).lower() not in (enum.lower() for enum in enums):
                         dr.interpreter.createErrorDiagnostic(dr.node,
-                            "value of "+str(result)+" is not one of the allows values "+str(enums)+"!")
-            elif str(storedResult) not in enums:
+                            "value of "+str(result)+" is not one of the allowed values "+str(enums)+"!")
+            elif str(storedResult).lower() not in (enum.lower() for enum in enums):
                 dr.interpreter.createErrorDiagnostic(dr.node,
-                    str(storedResult)+" is not one of the allows values "+str(enums)+"!")
+                    str(storedResult)+" is not one of the allowed values "+str(enums)+"!")
 
         if self._minValInc is not None and float(storedResult) < self._minValInc:
             dr.interpreter.createErrorDiagnostic(dr.node,

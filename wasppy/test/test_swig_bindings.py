@@ -711,7 +711,7 @@ queries{
         db = definition.deserialize(interpreter.root(), interpreter)
         self.assertTrue(interpreter.deserializeDiagnostics())
         expectedDiagnostics = '''input.son:6.26: value 0.0 is less than or equal to the allowed minimum exclusive value of 0!
-input.son:9.26: value foo is not one of the allows values ['linear']!
+input.son:9.26: value foo is not one of the allowed values ['linear']!
 input.son:16.16: id NaF must be unique but is duplicate to id on line 29 column 16
 input.son:29.16: id NaF must be unique but is duplicate to id on line 16 column 16
 input.son:44.32: value -1200.0 is less than or equal to the allowed minimum exclusive value of 0!
@@ -747,7 +747,7 @@ input.son:44.32: value -1200.0 is less than or equal to the allowed minimum excl
         theInput = TheInput.createFrom(db)
         # This test illustrates the additional diagnostics from result to object creation
         expectedDiagnostics = '''input.son:6.26: value 0.0 is less than or equal to the allowed minimum exclusive value of 0!
-input.son:9.26: value foo is not one of the allows values ['linear']!
+input.son:9.26: value foo is not one of the allowed values ['linear']!
 input.son:16.16: id NaF must be unique but is duplicate to id on line 29 column 16
 input.son:29.16: id NaF must be unique but is duplicate to id on line 16 column 16
 input.son:44.32: value -1200.0 is less than or equal to the allowed minimum exclusive value of 0!
