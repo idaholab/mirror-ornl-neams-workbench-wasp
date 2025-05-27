@@ -68,12 +68,14 @@ class VectorWaspNode(list):
         '''
         Specialization of "[]" to allow accessing child nodes by node index.        
         Workaround for not being able to use Python keywords in the dot operator (__getattr__).
-        Preserve the index-based method
+        Preserve the index-based method and also allow slicing notation.
         '''
         if isinstance(i, str):
             return self.__getattr__(i)
         elif isinstance(i, int):
             return super().__getitem__(i)
+        elif isinstance(i, slice):
+            return [self[j] for j in range(*i.indices(len(self)))]
         else:
             raise AttributeError(f"The provided input {i} is not a str or int")
 

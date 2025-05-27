@@ -54,6 +54,13 @@ def is_object(node):
             return True
     return False
 
+def is_list(node):
+    if is_dec_or_rule(node): return False
+    for child in node:
+        if not child.isDecorative() and not is_val(child):
+            return False
+    return len(node.value) > 0
+
 def is_required(node):
     return len(node.MinOccurs) > 0 and int(node.MinOccurs[0]) > 0
 
@@ -97,7 +104,8 @@ def get_enums_attr(node):
         enums_attr = ', Enums=['
         for enum in rule_val:
             if not enum.isDecorative():
-                enums_attr += '"' + str(enum) + '", '
+                if enum.name() == "REF": enums_attr += '*' + str(enum) + ', '
+                else:                    enums_attr += '"' + str(enum) + '", '
         enums_attr = enums_attr[:-2] + ']'
     return enums_attr
 
@@ -271,14 +279,25 @@ def write_class(node):
         if is_object(child) or is_id_param(child): write_class(child)
     indent_level -= 1
 
+def write_enums(node):
+    cols = 8
+    decl = node.name() + ' = ['
+    vals = node.child_by_name('value')
+    for i in range(0, len(vals), cols):
+        row_values = vals[i:i + cols]
+        row_output = ', '.join(f'"{item}"' for item in row_values)
+        row_prefix = '\n' + decl if i == 0 else str(' ' * len(decl))
+        row_suffix = ',' if i + cols < len(vals) else ']'
+        print(row_prefix + row_output + row_suffix)
+
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 def write_database(schema_root):
     print('from wasp import *')
     print('from Database import *')
     for child in schema_root:
-        if child.name() == 'EndOfSchema': break
         if is_object(child): write_class(child)
+        elif is_list(child): write_enums(child)
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
