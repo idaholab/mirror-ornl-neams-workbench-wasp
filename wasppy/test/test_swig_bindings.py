@@ -1,6 +1,6 @@
 import unittest
 from wasp import *
-from Database import InputObject, storeFloat, storeStr, storeInt, ExistsConstraint
+from Database import InputObject, storeFloat, storeInt, storeStr, ExistsConstraint
 import math
 
 class LinearModel:
@@ -81,10 +81,11 @@ class Salt:
         salt = InputObject(Desc="Single Salt instance")
         salt.createRequiredSingle("id", Enums=["LiF", "NaF", "CaF2", "NH4F", "NaCl"], Desc="Salt type", Action=storeStr)
         salt.createRequiredSingle("BoilTemp", Desc="Salting boiling temperature") \
-                .createRequiredSingle("value", MinValExc=0, Action=storeFloat)
+                .createRequiredSingle("value", MinValExc=0, Action=storeInt)
         salt.createRequiredSingle("MeltTemp", Desc="Salt melting temperature").createRequiredSingle("value", Action=storeFloat)
         salt.createSingle("MolecularWeight", Desc="Salt's molecular weight").createRequiredSingle("value", MinValExc=0, Action=storeFloat)
         salt.addRequiredSingle("Density", LinearModel.definition())
+
 
         Salt.Definition = salt
         return Salt.Definition
@@ -100,7 +101,10 @@ class Salt:
         result._name = do["id"] # not an id=value, just salt(id)
         result._molew = do["MolecularWeight"].value() # is a key=value MolecularWeight=value
         result._meltT = do["MeltTemp"].value()
-        result._boilT = do["BoilTemp"].value()
+
+        # In case the value of BoilTemp is bad (i.e., ignored deserialization error diagnostics)
+        result._boilT = do["BoilTemp"].value() if do["BoilTemp"].hasValue() else 0
+
         result._density = LinearModel.createFrom(do["Density"])
 
         return result
@@ -144,7 +148,7 @@ class TheInput:
         salts.addUniqueConstraint(["salt/id"])
         db.createRequiredSingle("queries", Desc="Parameters for queries salt properties") \
             .createRequiredSingle("temperatures", Desc="Temperatures (C) at which to query density") \
-                .createRequired("value", MinValExc=0, Action=storeInt)
+                .create("value", MinOccurs=1, MaxOccurs=3, MinValExc=0, Action=storeFloat)
         TheInput.Definition = db
         return TheInput.Definition
 
@@ -302,7 +306,7 @@ class TestSwigInterface(unittest.TestCase):
             mainfile.write('  salt(NaF) {\n')
             mainfile.write('      MolecularWeight : 41.9882\n')
             mainfile.write('      MeltTemp : 1268\n')
-            mainfile.write('      BoilTemp : 1978\n')
+            mainfile.write('      BoilTemp : 1978.0\n')
             mainfile.write('      Density\n')
             mainfile.write('      {\n')
             mainfile.write('          Type : linear\n')
@@ -553,7 +557,7 @@ queries{
         self.assertEqual(salt[0]._molew,25.9394)
         self.assertEqual(salt[1]._name,"NaF")
         self.assertEqual(salt[1]._meltT,1268.0)
-        self.assertEqual(salt[1]._boilT,1978.0)
+        self.assertEqual(salt[1]._boilT, 1978)
         self.assertEqual(salt[1]._molew,41.9882)
 
         # #Check that a set of queries were read correctly from input
@@ -682,7 +686,7 @@ queries{
           salt(NaF){
               MolecularWeight : 41.9882
               MeltTemp : 1268
-              BoilTemp : 1978
+              BoilTemp : bam
               Density
               {
                   Type : linear
@@ -690,6 +694,14 @@ queries{
                   B : 6.36e-4
                   MinTemp : 1273
                   MaxTemp : hello
+              }
+            Density
+              {
+                  Type : linear
+                  A : 2.76
+                  B : 6.36e-4
+                  MinTemp : 1273
+                  MaxTemp : foo
               }
           }
         }
@@ -710,13 +722,17 @@ queries{
 
         db = definition.deserialize(interpreter.root(), interpreter)
         self.assertTrue(interpreter.deserializeDiagnostics())
-        expectedDiagnostics = '''input.son:6.26: value 0.0 is less than or equal to the allowed minimum exclusive value of 0!
+        expectedDiagnostics = '''input.son:6.26: value 0 is less than or equal to the allowed minimum exclusive value of 0!
 input.son:9.26: value foo is not one of the allowed values ['linear']!
-input.son:39.29: value 'hello' is expected to be a float!
+input.son:32.26: value (bam) failed to convert to integer!
+input.son:32.15: BoilTemp has 0 occurrences of value when 1 are required!
+input.son:47.29: value (foo) failed to convert to float!
+input.son:47.19: MaxTemp has 0 occurrences of value when 1 are required!
+input.son:41.13-48.0: Density occurrence exceeds maximum allowed occurrence of 1!
 input.son:16.16: id NaF must be unique but is duplicate to id on line 29 column 16
 input.son:29.16: id NaF must be unique but is duplicate to id on line 16 column 16
-input.son:44.32: value -1200 is less than or equal to the allowed minimum exclusive value of 0!
-input.son:44.38: value '1300.7' is expected to be an integer!
+input.son:52.32: value -1200.0 is less than or equal to the allowed minimum exclusive value of 0!
+input.son:52.43: value has 4 occurrences which exceeds max occurs of 3!
 '''
         self.maxDiff = None
         self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
@@ -748,13 +764,17 @@ input.son:44.38: value '1300.7' is expected to be an integer!
         # create program data structure
         theInput = TheInput.createFrom(db)
         # This test illustrates the additional diagnostics from result to object creation
-        expectedDiagnostics = '''input.son:6.26: value 0.0 is less than or equal to the allowed minimum exclusive value of 0!
+        expectedDiagnostics = '''input.son:6.26: value 0 is less than or equal to the allowed minimum exclusive value of 0!
 input.son:9.26: value foo is not one of the allowed values ['linear']!
-input.son:39.29: value 'hello' is expected to be a float!
+input.son:32.26: value (bam) failed to convert to integer!
+input.son:32.15: BoilTemp has 0 occurrences of value when 1 are required!
+input.son:47.29: value (foo) failed to convert to float!
+input.son:47.19: MaxTemp has 0 occurrences of value when 1 are required!
+input.son:41.13-48.0: Density occurrence exceeds maximum allowed occurrence of 1!
 input.son:16.16: id NaF must be unique but is duplicate to id on line 29 column 16
 input.son:29.16: id NaF must be unique but is duplicate to id on line 16 column 16
-input.son:44.32: value -1200 is less than or equal to the allowed minimum exclusive value of 0!
-input.son:44.38: value '1300.7' is expected to be an integer!
+input.son:52.32: value -1200.0 is less than or equal to the allowed minimum exclusive value of 0!
+input.son:52.43: value has 4 occurrences which exceeds max occurs of 3!
 input.son:9.19: Type has value of foo which is not listed in ['linear']
 '''
         self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
@@ -762,12 +782,12 @@ input.son:9.19: Type has value of foo which is not listed in ['linear']
         self.assertEqual(3, len(theInput.salts))
 
         # Test theInput for deserialized result
-        expectedSummary = '''salt id:LiF mw:25.9394 melt:1121.2 boil:0.0
+        expectedSummary = '''salt id:LiF mw:25.9394 melt:1121.2 boil:0
     density - a:2.37 b:0.0005 c:1.0 min:1123.6 max:1367.5
-salt id:NaF mw:41.9882 melt:1268.0 boil:1978.0
+salt id:NaF mw:41.9882 melt:1268.0 boil:1978
     density - a:2.76 b:0.000636 c:1.0 min:1273.0 max:1373.0
-salt id:NaF mw:41.9882 melt:1268.0 boil:1978.0
-    density - a:2.76 b:0.000636 c:1.0 min:1273.0 max:0.0
+salt id:NaF mw:41.9882 melt:1268.0 boil:0
+    density - a:2.76 b:0.000636 c:1.0 min:1273.0 max:1373.0
 
 queried at: 1100,-1200,1300,1400'''
         self.assertEqual(expectedSummary, str(theInput))
