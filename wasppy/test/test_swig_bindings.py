@@ -1,6 +1,6 @@
 import unittest
 from wasp import *
-from Database import InputObject, storeFloat, storeStr, ExistsConstraint
+from Database import InputObject, storeFloat, storeStr, storeInt, ExistsConstraint
 import math
 
 class LinearModel:
@@ -144,7 +144,7 @@ class TheInput:
         salts.addUniqueConstraint(["salt/id"])
         db.createRequiredSingle("queries", Desc="Parameters for queries salt properties") \
             .createRequiredSingle("temperatures", Desc="Temperatures (C) at which to query density") \
-                .createRequired("value", MinValExc=0, Action=storeFloat)
+                .createRequired("value", MinValExc=0, Action=storeInt)
         TheInput.Definition = db
         return TheInput.Definition
 
@@ -689,12 +689,12 @@ queries{
                   A : 2.76
                   B : 6.36e-4
                   MinTemp : 1273
-                  MaxTemp : 1373
+                  MaxTemp : hello
               }
           }
         }
         queries {
-          temperatures = [1100,-1200,1300,1400]
+          temperatures = [1100,-1200,1300.7,1400]
         }'''
 
         interpreter = Interpreter(Syntax.SON, path="input.son", data=ss)
@@ -712,9 +712,11 @@ queries{
         self.assertTrue(interpreter.deserializeDiagnostics())
         expectedDiagnostics = '''input.son:6.26: value 0.0 is less than or equal to the allowed minimum exclusive value of 0!
 input.son:9.26: value foo is not one of the allowed values ['linear']!
+input.son:39.29: value 'hello' is expected to be a float!
 input.son:16.16: id NaF must be unique but is duplicate to id on line 29 column 16
 input.son:29.16: id NaF must be unique but is duplicate to id on line 16 column 16
-input.son:44.32: value -1200.0 is less than or equal to the allowed minimum exclusive value of 0!
+input.son:44.32: value -1200 is less than or equal to the allowed minimum exclusive value of 0!
+input.son:44.38: value '1300.7' is expected to be an integer!
 '''
         self.maxDiff = None
         self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
@@ -741,20 +743,22 @@ input.son:44.32: value -1200.0 is less than or equal to the allowed minimum excl
         self.assertEqual(1.0, db["salts"]["salt"][1]["Density"]["C"].value())
 
         self.assertTrue(db["queries"])
-        self.assertEqual([1100.0,-1200.0,1300.0,1400.0], db["queries"]["temperatures"].valuelist())
+        self.assertEqual([1100,-1200,1300,1400], db["queries"]["temperatures"].valuelist())
 
         # create program data structure
         theInput = TheInput.createFrom(db)
         # This test illustrates the additional diagnostics from result to object creation
         expectedDiagnostics = '''input.son:6.26: value 0.0 is less than or equal to the allowed minimum exclusive value of 0!
 input.son:9.26: value foo is not one of the allowed values ['linear']!
+input.son:39.29: value 'hello' is expected to be a float!
 input.son:16.16: id NaF must be unique but is duplicate to id on line 29 column 16
 input.son:29.16: id NaF must be unique but is duplicate to id on line 16 column 16
-input.son:44.32: value -1200.0 is less than or equal to the allowed minimum exclusive value of 0!
+input.son:44.32: value -1200 is less than or equal to the allowed minimum exclusive value of 0!
+input.son:44.38: value '1300.7' is expected to be an integer!
 input.son:9.19: Type has value of foo which is not listed in ['linear']
 '''
         self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
-        self.assertEqual([1100.0,-1200.0,1300.0,1400.0],theInput.queryTemps)
+        self.assertEqual([1100,-1200,1300,1400],theInput.queryTemps)
         self.assertEqual(3, len(theInput.salts))
 
         # Test theInput for deserialized result
@@ -763,9 +767,9 @@ input.son:9.19: Type has value of foo which is not listed in ['linear']
 salt id:NaF mw:41.9882 melt:1268.0 boil:1978.0
     density - a:2.76 b:0.000636 c:1.0 min:1273.0 max:1373.0
 salt id:NaF mw:41.9882 melt:1268.0 boil:1978.0
-    density - a:2.76 b:0.000636 c:1.0 min:1273.0 max:1373.0
+    density - a:2.76 b:0.000636 c:1.0 min:1273.0 max:0.0
 
-queried at: 1100.0,-1200.0,1300.0,1400.0'''
+queried at: 1100,-1200,1300,1400'''
         self.assertEqual(expectedSummary, str(theInput))
 
     def test_database_inputobject_exists(self):

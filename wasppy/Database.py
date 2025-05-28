@@ -587,10 +587,30 @@ class ExistsConstraint:
         return all_targets
 
 # Free functions for common callback
+def is_int(str_val):
+    if str_val is None: return False
+    try: int(str_val)
+    except ValueError: return False
+    return True
+
+def is_float(str_val):
+    if str_val is None: return False
+    try: float(str_val)
+    except ValueError: return False
+    return True
+
 def storeInt(result):
+    str_val = str(result.node)
+    if not is_int(str_val):
+        result.interpreter.createErrorDiagnostic(result.node,
+            "'" + str_val + "' is expected to be an integer!")
     result.store(int(result.node))
 
 def storeFloat(result):
+    str_val = str(result.node)
+    if not is_float(str_val):
+        result.interpreter.createErrorDiagnostic(result.node,
+            "'" + str_val + "' is expected to be a float!")
     result.store(float(result.node))
 
 def storeStr(result):
