@@ -600,12 +600,12 @@ class ExistsConstraint:
 def storeInt(result):
     try: result.store(int(str(result.node)))
     except: result.interpreter.createErrorDiagnostic(result.node,
-                "("+str(result.node)+") failed to convert to integer!")
+                "'" + str(result.node) + "' is expected to be an integer!")
 
 def storeFloat(result):
     try: result.store(float(str(result.node)))
     except: result.interpreter.createErrorDiagnostic(result.node,
-                "("+str(result.node)+") failed to convert to float!")
+                "'" + str(result.node) + "' is expected to be a float!")
 
 def storeStr(result):
     result.store(str(result.node))
