@@ -28,7 +28,7 @@ class LinearModel:
         result._b = do["B"].value()
         result._c = do["C"].value()
         result._minT = do["MinTemp"].value()
-        result._maxT = do["MaxTemp"].value()
+        result._maxT = do["MaxTemp"].value() if do["MaxTemp"].hasValue() else result._minT
 
         theType = do["Type"].value()
 
@@ -165,7 +165,7 @@ class TheInput:
         self.queryTemps = None
 
     def __str__(self):
-        return "".join(str(x)+"\n" for x in self.salts) + "\nqueried at: "+(",".join(str(t) for t in self.queryTemps))
+        return "".join(str(x)+"\n" for x in self.salts) + "\nqueried at: "+(",".join(str(t) for t in self.queryTemps))+"\n"
 
 class TestSwigInterface(unittest.TestCase):
 
@@ -726,13 +726,15 @@ queries{
 input.son:9.26: value foo is not one of the allowed values ['linear']!
 input.son:32.26: value (bam) failed to convert to integer!
 input.son:32.15: BoilTemp has 0 occurrences of value when 1 are required!
+input.son:39.29: value (hello) failed to convert to float!
+input.son:39.19: MaxTemp has 0 occurrences of value when 1 are required!
 input.son:47.29: value (foo) failed to convert to float!
 input.son:47.19: MaxTemp has 0 occurrences of value when 1 are required!
 input.son:41.13-48.0: Density occurrence exceeds maximum allowed occurrence of 1!
 input.son:16.16: id NaF must be unique but is duplicate to id on line 29 column 16
 input.son:29.16: id NaF must be unique but is duplicate to id on line 16 column 16
 input.son:52.32: value -1200.0 is less than or equal to the allowed minimum exclusive value of 0!
-input.son:52.43: value has 4 occurrences which exceeds max occurs of 3!
+input.son:52.45: value has 4 occurrences which exceeds max occurs of 3!
 '''
         self.maxDiff = None
         self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
@@ -759,7 +761,7 @@ input.son:52.43: value has 4 occurrences which exceeds max occurs of 3!
         self.assertEqual(1.0, db["salts"]["salt"][1]["Density"]["C"].value())
 
         self.assertTrue(db["queries"])
-        self.assertEqual([1100,-1200,1300,1400], db["queries"]["temperatures"].valuelist())
+        self.assertEqual([1100,-1200,1300.7,1400], db["queries"]["temperatures"].valuelist())
 
         # create program data structure
         theInput = TheInput.createFrom(db)
@@ -768,17 +770,19 @@ input.son:52.43: value has 4 occurrences which exceeds max occurs of 3!
 input.son:9.26: value foo is not one of the allowed values ['linear']!
 input.son:32.26: value (bam) failed to convert to integer!
 input.son:32.15: BoilTemp has 0 occurrences of value when 1 are required!
+input.son:39.29: value (hello) failed to convert to float!
+input.son:39.19: MaxTemp has 0 occurrences of value when 1 are required!
 input.son:47.29: value (foo) failed to convert to float!
 input.son:47.19: MaxTemp has 0 occurrences of value when 1 are required!
 input.son:41.13-48.0: Density occurrence exceeds maximum allowed occurrence of 1!
 input.son:16.16: id NaF must be unique but is duplicate to id on line 29 column 16
 input.son:29.16: id NaF must be unique but is duplicate to id on line 16 column 16
 input.son:52.32: value -1200.0 is less than or equal to the allowed minimum exclusive value of 0!
-input.son:52.43: value has 4 occurrences which exceeds max occurs of 3!
+input.son:52.45: value has 4 occurrences which exceeds max occurs of 3!
 input.son:9.19: Type has value of foo which is not listed in ['linear']
 '''
         self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
-        self.assertEqual([1100,-1200,1300,1400],theInput.queryTemps)
+        self.assertEqual([1100,-1200,1300.7,1400],theInput.queryTemps)
         self.assertEqual(3, len(theInput.salts))
 
         # Test theInput for deserialized result
@@ -787,9 +791,10 @@ input.son:9.19: Type has value of foo which is not listed in ['linear']
 salt id:NaF mw:41.9882 melt:1268.0 boil:1978
     density - a:2.76 b:0.000636 c:1.0 min:1273.0 max:1373.0
 salt id:NaF mw:41.9882 melt:1268.0 boil:0
-    density - a:2.76 b:0.000636 c:1.0 min:1273.0 max:1373.0
+    density - a:2.76 b:0.000636 c:1.0 min:1273.0 max:1273.0
 
-queried at: 1100,-1200,1300,1400'''
+queried at: 1100.0,-1200.0,1300.7,1400.0
+'''
         self.assertEqual(expectedSummary, str(theInput))
 
     def test_database_inputobject_exists(self):

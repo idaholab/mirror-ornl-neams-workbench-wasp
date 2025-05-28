@@ -121,6 +121,7 @@ class DeserializedResult:
     def hasValue(self, vkey="value"):
         dr = self.userData[vkey]
         return dr is not None and type(dr) is DeserializedResult and ":=" in dr.userData
+
     def value(self, vkey="value"):
         '''Obtain the associated 'value' nodes stored result '''
         dr = self.userData[vkey]
@@ -597,17 +598,13 @@ class ExistsConstraint:
         return all_targets
 
 def storeInt(result):
-    try:
-        result.store(int(str(result.node)))
-    except:
-        result.interpreter.createErrorDiagnostic(result.node,
+    try: result.store(int(str(result.node)))
+    except: result.interpreter.createErrorDiagnostic(result.node,
                 "("+str(result.node)+") failed to convert to integer!")
 
 def storeFloat(result):
-    try:
-        result.store(float(str(result.node)))
-    except:
-        result.interpreter.createErrorDiagnostic(result.node,
+    try: result.store(float(str(result.node)))
+    except: result.interpreter.createErrorDiagnostic(result.node,
                 "("+str(result.node)+") failed to convert to float!")
 
 def storeStr(result):
