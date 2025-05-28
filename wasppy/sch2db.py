@@ -175,13 +175,19 @@ def write_createfrom_method(node):
             #     result._param_name = do["param_name"].value()
             #     or
             #     result._param_name = do["param_name"].valuelist()
+            #     or
+            #     result._param_name = [it.value() for it in do["param_name"]]
+            #     or
+            #     result._param_name = [it.valuelist() for it in do["param_name"]]
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
             print(indent() + 'if len(do["' + child.name() + '"]) > 0:')
             indent_level += 1
-            print(indent() + 'result._' + child.name() + ' = do["' + child.name() + '"].', end='')
-            if is_val_single(child): print('value',     end='')
-            else:                    print('valuelist', end='')
-            print('()')
+            value_access = 'value' if is_val_single(child) else 'valuelist'
+            print(indent() + 'result._' + child.name() + ' = ', end='')
+            if is_single(child):
+                print('do["' + child.name() + '"].' + value_access + '()')
+            else:
+                print('[it.' + value_access + '() for it in do["' + child.name() + '"]]')
             indent_level -= 1
 
         elif is_object(child) or is_id_param(child):
