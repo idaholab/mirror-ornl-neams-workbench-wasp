@@ -45,9 +45,16 @@ class DeserializedResult:
             self.userData[name] = []
 
         if aScalar:
-            self.userData[name] = result
+            if name in self.userData:
+                result.interpreter.createErrorDiagnostic(result.node, "occurrence exceeds maximum allowed occurrence of "+str(maxOccurs)+"!")
+            else:
+                self.userData[name] = result
         else:
             self.userData[name].append(result)
+            occurrence = len(self.userData[name])
+            if  maxOccurs is not None and occurrence > maxOccurs:
+                result.interpreter.createErrorDiagnostic(result.node, "has " + str(occurrence) + " occurrences which exceeds max occurs of " + str(maxOccurs) + "!")
+
         return result
 
     def select(self, context:str):
@@ -111,6 +118,9 @@ class DeserializedResult:
                 d[key] = value
         return d
 
+    def hasValue(self, vkey="value"):
+        dr = self.userData[vkey]
+        return dr is not None and type(dr) is DeserializedResult and ":=" in dr.userData
     def value(self, vkey="value"):
         '''Obtain the associated 'value' nodes stored result '''
         dr = self.userData[vkey]
@@ -586,32 +596,19 @@ class ExistsConstraint:
             all_targets.extend(queryRoot.select(t))
         return all_targets
 
-# Free functions for common callback
-def is_int(str_val):
-    if str_val is None: return False
-    try: int(str_val)
-    except ValueError: return False
-    return True
-
-def is_float(str_val):
-    if str_val is None: return False
-    try: float(str_val)
-    except ValueError: return False
-    return True
-
 def storeInt(result):
-    str_val = str(result.node)
-    if not is_int(str_val):
+    try:
+        result.store(int(str(result.node)))
+    except:
         result.interpreter.createErrorDiagnostic(result.node,
-            "'" + str_val + "' is expected to be an integer!")
-    result.store(int(result.node))
+                "("+str(result.node)+") failed to convert to integer!")
 
 def storeFloat(result):
-    str_val = str(result.node)
-    if not is_float(str_val):
+    try:
+        result.store(float(str(result.node)))
+    except:
         result.interpreter.createErrorDiagnostic(result.node,
-            "'" + str_val + "' is expected to be a float!")
-    result.store(float(result.node))
+                "("+str(result.node)+") failed to convert to float!")
 
 def storeStr(result):
     result.store(str(result.node))
