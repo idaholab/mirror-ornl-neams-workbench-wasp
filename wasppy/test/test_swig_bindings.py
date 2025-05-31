@@ -802,11 +802,14 @@ queried at: 1100,-1200,None,1400
     def test_database_inputobject_exists(self):
         definition = InputObject()
         definition.createRequiredSingle("ids", Desc="List of viable identifers").createRequired("value", Action=storeStr)
-        definition.createRequiredSingle("ref", Desc="The id reference").createRequiredSingle("value", Action=storeStr)
-        definition.addExistsConstraint(ExistsConstraint(["ref/value"], target=["ids/value"]))
+        definition.createRequired("ref", Desc="The id reference").createRequiredSingle("value", Action=storeStr)
+        definition.addExistsConstraint(ExistsConstraint(["ref/value"], target=["ids/value"], discrete=["bob", "robert"]))
 
         inputcontents = '''ids=[foo bar ted]
         ref=bart
+        ref=bob
+        ref=foo
+        ref=ro
         '''
         interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
 
@@ -814,7 +817,8 @@ queried at: 1100,-1200,None,1400
 
         db = definition.deserialize(interpreter.root(), interpreter)
         self.assertTrue(interpreter.deserializeDiagnostics())
-        expectedDiagnostics = '''input.son:2.13: value bart is not one of the required existing targets! Required existing targets are foo, bar, ted!
+        expectedDiagnostics = '''input.son:2.13: value bart is not one of the required existing targets! Required existing targets are foo, bar, ted, bob, robert!
+input.son:5.13: value ro is not one of the required existing targets! Required existing targets are foo, bar, ted, bob, robert!
 '''
         self.maxDiff = None
         self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))

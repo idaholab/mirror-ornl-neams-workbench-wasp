@@ -449,7 +449,10 @@ class InputObject:
                             targets = []
                             for t in target:
                                 # TODO - account for discrete target values (not deserialized result)
-                                tv = str(t.storedResult())
+                                if type(t) is DeserializedResult:
+                                    tv = str(t.storedResult())
+                                else:
+                                    tv = t
                                 targets.append(tv)
                             if sv not in targets:
                                 dr.interpreter.createErrorDiagnostic(s.node, str(s.node)+" is not one of the required existing targets! Required existing targets are "+", ".join(targets)+"!")
@@ -569,13 +572,16 @@ class ExistsConstraint:
     def __init__(self, source, **kwargs):
         self._source = source # list(str) source data that must exist in given targets or range
         self._target = None # list(str) - target data that must exist if being referenced
+        self._discrete = None # list(str) - discrete values
         # TODO add Discrete
         self._target = kwargs.pop("target", None)
+        self._discrete = kwargs.pop("discrete", None)
         assert type(source) is list, "ExistsConstraints source must be a list of source contexts!"
         assert len(source) > 0, "ExistsConstraints source must not be an empty list of source contexts!"
         assert type(self._target) is list, "ExistsConstraints target attribute must be a list of target contexts!"
+        assert self._discrete is None or type(self._discrete) is list, "ExistsConstraints discrete attribute must be a list!"
         assert len(self._target) > 0, "ExistsConstraints target attribute must not be an empty list of target contexts!"
-        assert len(kwargs) == 0, "ExistsConstraints has unknownn keyword arguments! "+str(kwargs)
+        assert len(kwargs) == 0, "ExistsConstraints has unknown keyword arguments! "+str(kwargs)
 
     def sources(self, queryRoot):
         '''Obtain the set of sources given the queryRoot
@@ -595,6 +601,9 @@ class ExistsConstraint:
         all_targets = []
         for t in self._target:
             all_targets.extend(queryRoot.select(t))
+        # Add discrete values
+        if self._discrete:
+            all_targets.extend(self._discrete)
         return all_targets
 
 def storeInt(result):
