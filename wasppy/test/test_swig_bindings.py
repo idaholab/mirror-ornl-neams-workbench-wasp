@@ -822,5 +822,32 @@ input.son:5.13: value ro is not one of the required existing targets! Required e
 '''
         self.maxDiff = None
         self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+
+    def test_database_default_list(self):
+        definition = InputObject()
+
+        definition.createRequiredSingle("data").createSingle("ids", Desc="List of integers", Default=[1,2,3]).createRequired("value", Action=storeInt)
+        def defaulted_list_using_default():
+            # Empty string to test default data value
+            inputcontents = "data{}"
+            interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
+
+            self.assertTrue(interpreter)
+            db = definition.deserialize(interpreter.root(), interpreter)
+            self.assertFalse(interpreter.deserializeDiagnostics())
+            self.assertEqual([1,2,3], db["data"]["ids"].valuelist())
+        defaulted_list_using_default()
+
+        def defaulted_list_not_using_default():
+            inputcontents = "data{ids=[9 10 11]}"
+            interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
+
+            self.assertTrue(interpreter)
+            db = definition.deserialize(interpreter.root(), interpreter)
+            self.assertFalse(interpreter.deserializeDiagnostics())
+            self.assertEqual([9,10, 11], db["data"]["ids"].valuelist())
+        defaulted_list_not_using_default()
+
 if __name__ == '__main__':
+     print ("STARTING TEST!!!")
      unittest.main()

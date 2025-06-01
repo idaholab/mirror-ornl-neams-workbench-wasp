@@ -19,15 +19,26 @@ class DeserializedResult:
         '''
             Create a result from a default. This creates the equivalent
             {"value":{":=":default}}
-            Later accessible as [key].value()
+            Later accessible as [key].value() or valuelist()
         '''
-        # TODO - add support for list data as defaults
-        # I.e., loop over each item in default creating a DR as done for scalar
-        assert type(default) is not list
-        dr = DeserializedResult(node, interpreter)
-        cdr = DeserializedResult(node, interpreter)
-        dr.userData[key] = cdr
-        cdr.store(default)
+        if type(default) is not list:
+            # scalar default
+            dr = DeserializedResult(node, interpreter)
+            cdr = DeserializedResult(node, interpreter)
+            dr.userData[key] = cdr
+            cdr.store(default)
+        elif type(default) is list:
+            # list default
+            dr = DeserializedResult(node, interpreter)
+            result = []
+            for d in default:
+                cdr = DeserializedResult(node, interpreter)
+                cdr.store(d)
+                result.append(cdr)
+            dr.userData[key] = result
+        else:
+            # unknown, not implemented
+            raise NotImplementedError("Type of default!")
         return dr
 
     def addResult(self, result:'DeserializedResult', inputObject):
