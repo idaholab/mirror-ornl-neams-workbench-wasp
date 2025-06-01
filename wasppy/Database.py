@@ -209,6 +209,7 @@ class InputObject:
         self._minOccurs = None # dict(childKey:minOccurs)
         self._minValExc = kwargs.pop("MinValExc", None)
         self._minValInc = kwargs.pop("MinValInc", None)
+        self._atmost    = None
         self._unique    = None # list(list(str)): list of path context to data which must be unique
         self._exists    = None
 
@@ -266,7 +267,6 @@ class InputObject:
         lineage = context.split("/")
         current = [self]
         next = []
-
         for name in lineage:
             while len(current) > 0:
                 # wild card ignores
@@ -288,6 +288,27 @@ class InputObject:
             next = []
 
         return current if len(current) > 0 else None
+
+    def addAtMostConstraint(self, am:'AtMostConstraint'):
+        '''Add an AtMostConstraint to this object
+
+            Raises: exception if referenced targets do not exist or are not terminal
+        '''
+        # Check that target exist and are terminal
+        for t, v in am._target.items():
+            selected = self.select(t)
+            assert selected is not None, "Unable to verify at most constraint for "+t+"! Constraints must refer to existing component!"
+            # If no value is associated with the target (i.e., targets[t] = [None])
+            # skip checking that the component is terminal (i.e., will have a value)
+            if v == [None]: continue
+            # Ensure the component is terminal
+            for component in selected:
+                # Unique constraints must reference terminal objects for comparison of data
+                assert component.isTerminal(), "AtMost constraints can only be applied to terminal data components!"
+
+        if self._atmost == None:
+            self._atmost = []
+        self._atmost.append(am)
 
     def addExistsConstraint(self, ec:'ExistsConstraint'):
         '''Add an ExistsConstraint to this object
@@ -415,6 +436,59 @@ class InputObject:
             dr.interpreter.createErrorDiagnostic(dr.node,
                 str(storedResult)+" is greater than or equal to the allowed maximum exclusive value of "+str(self._maxValExc)+"!")
 
+    def _conductUniquenessChecks(self, dr: DeserializedResult):
+        # Each entry in _unique is a list of context paths
+        # for which all data must be unique
+        if self._unique is None: return
+        for context in self._unique:
+            errors = set() # set for tracking error emissions
+            # accumulate all context
+            all_context = []
+            for c in context:
+                selection = dr.select(c)
+                if selection: all_context.extend(selection)
+            count = len(all_context)
+            for i, dri in enumerate(all_context):
+                for j in range(i+1, count):
+                    drj = all_context[j]
+                    driv = dri.storedResult()
+                    drjv = drj.storedResult()
+                    if str(driv) == str(drjv):
+                        if dri not in errors:
+                            dr.interpreter.createErrorDiagnostic(dri.node, str(driv)+" must be unique but is duplicate to "+drj.node.info())
+                            errors.add(dri)
+                        if drj not in errors:
+                            dr.interpreter.createErrorDiagnostic(drj.node, str(drjv)+" must be unique but is duplicate to "+dri.node.info())
+                            errors.add(drj)
+
+    def _conductExistsChecks(self, dr:DeserializedResult):
+        if self._exists is None: return
+        for constraint in self._exists:
+            source = constraint.sources(dr)
+            target = constraint.targets(dr)
+            for s in source:
+                sv = str(s.storedResult())
+                targets = []
+                for t in target:
+                    # TODO - account for discrete target values (not deserialized result)
+                    if type(t) is DeserializedResult:
+                        tv = str(t.storedResult())
+                    else:
+                        tv = t
+                    targets.append(tv)
+                if sv not in targets:
+                    dr.interpreter.createErrorDiagnostic(s.node, str(s.node)+" is not one of the required existing targets! Required existing targets are "+", ".join(targets)+"!")
+
+    def _conductAtMostChecks(self, dr:DeserializedResult):
+        if self._atmost is None: return
+
+        for constraint in self._atmost:
+            targets = constraint.targets(dr)
+            if (len(targets) > constraint.count()):
+                dr.interpreter.createErrorDiagnostic(dr.node,
+                            "has more than one of: ["
+                            +", ".join(targets)+"] - at most one must occur!")
+
     def _conductAvailableChecks(self, dr:DeserializedResult):
         # Either this is leaf or parent
         # Leaf available checks are value range, type, enumeration, etc.
@@ -426,53 +500,20 @@ class InputObject:
                 # conduct child set checks...
 
                 # conduct uniqueness constraints checks
-                # Each entry in _unique is a list of context paths
-                # for which all data must be unique
-                if self._unique:
-                    for context in self._unique:
-                        errors = set() # set for tracking error emissions
-                        # accumulate all context
-                        all_context = []
-                        for c in context:
-                            selection = dr.select(c)
-                            if selection: all_context.extend(selection)
-                        count = len(all_context)
-                        for i, dri in enumerate(all_context):
-                            for j in range(i+1, count):
-                                drj = all_context[j]
-                                driv = dri.storedResult()
-                                drjv = drj.storedResult()
-                                if str(driv) == str(drjv):
-                                    if dri not in errors:
-                                        dr.interpreter.createErrorDiagnostic(dri.node, str(driv)+" must be unique but is duplicate to "+drj.node.info())
-                                        errors.add(dri)
-                                    if drj not in errors:
-                                        dr.interpreter.createErrorDiagnostic(drj.node, str(drjv)+" must be unique but is duplicate to "+dri.node.info())
-                                        errors.add(drj)
+                self._conductUniquenessChecks(dr)
 
                 # conduct exists constraint checks
-                if self._exists:
-                    for constraint in self._exists:
-                        source = constraint.sources(dr)
-                        target = constraint.targets(dr)
-                        for s in source:
-                            sv = str(s.storedResult())
-                            targets = []
-                            for t in target:
-                                # TODO - account for discrete target values (not deserialized result)
-                                if type(t) is DeserializedResult:
-                                    tv = str(t.storedResult())
-                                else:
-                                    tv = t
-                                targets.append(tv)
-                            if sv not in targets:
-                                dr.interpreter.createErrorDiagnostic(s.node, str(s.node)+" is not one of the required existing targets! Required existing targets are "+", ".join(targets)+"!")
+                self._conductExistsChecks(dr)
+
+                # conduct at most constraint checks
+                self._conductAtMostChecks(dr)
             else:
                 self._conductChecks(dr)
 
 
         except Exception as exception:
-            dr.interpreter.createErrorDiagnostic(dr.node, str(exception))
+            import traceback
+            dr.interpreter.createErrorDiagnostic(dr.node, traceback.format_exc())
 
     def description(self):
         '''The brief description of the input object.
@@ -563,10 +604,6 @@ class InputObject:
             io.write(" "*level)
             io.write("}\n")
 
-    def __bool__(self):
-        '''Is this object valid based on if it had children (parent) or if it has an action (leaf)'''
-        return self._children is not None or self._action is not None
-
     def __getitem__(self, key):
         '''Obtain the named child input object.
 
@@ -574,8 +611,8 @@ class InputObject:
         '''
         if self._children is not None and key in self._children:
             return self._children[key]
-        # return null/invalid object
-        return InputObject()
+        # return null object
+        return None
 
 class ExistsConstraint:
     '''Exists Constraint class provides ability to list data sources that must exist
@@ -616,6 +653,44 @@ class ExistsConstraint:
         if self._discrete:
             all_targets.extend(self._discrete)
         return all_targets
+
+class AtMostConstraint:
+    '''AtMost Constraint class provides ability to list data targets where at most x
+    must exist.
+        AtMost(target={"child/id"=[None,"ted", 1]... }, count=1)
+    '''
+    def __init__(self, **kwargs):
+        self._target = kwargs.pop("target", {})
+        self._count = kwargs.pop("count", 1)
+        assert type(self._target) is dict, "AtMostConstraint target attribute must be a dict of targets!"
+        assert len(self._target) > 0, "AtMostConstraint target attribute must not be an empty list of target contexts!"
+        assert self._count > 0, "AtMostConstraint count must be positive!"
+        assert len(kwargs) == 0, "AtMostConstraint has unknown keyword arguments! "+str(kwargs)
+
+    def targets(self, queryRoot):
+        '''Obtain the set of targets given the queryRoot
+            queryRoot:InputObject|DeserializedResult - the point from which to conduct target selection
+            returns all existing InputObject or DeserializedResult
+
+            Returns dictionary of realized targets. I.e., input that has instances
+        '''
+        all_targets = {}
+        for target, predicates in self._target.items():
+            selected = queryRoot.select(target)
+            if len(selected) > 0:
+                if target not in all_targets:
+                    all_targets[target] = {}
+                # Reserved term of None indicates any node
+                none_predicate = None in predicates
+                for s in selected:
+                    if s["value"] and s.value() in predicates:
+                        all_targets[target+"="+str(s.value())] = s
+                    elif none_predicate:
+                        all_targets[target] = s
+        return all_targets
+
+    def count(self):
+        return self._count
 
 def storeInt(result):
     try: result.store(int(str(result.node)))

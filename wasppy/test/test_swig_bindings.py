@@ -1,6 +1,6 @@
 import unittest
 from wasp import *
-from Database import InputObject, storeFloat, storeInt, storeStr, ExistsConstraint
+from Database import InputObject, storeFloat, storeInt, storeStr, ExistsConstraint, AtMostConstraint
 import math
 
 class LinearModel:
@@ -848,6 +848,28 @@ input.son:5.13: value ro is not one of the required existing targets! Required e
             self.assertEqual([9,10, 11], db["data"]["ids"].valuelist())
         defaulted_list_not_using_default()
 
+    def test_database_AtMostConstraint(self):
+        definition = InputObject()
+        definition.create("x")
+        definition.create("y")
+
+        definition.addAtMostConstraint(AtMostConstraint(target={"x":[None], "y":[None]}))
+
+        inputcontents = '''
+        x { }
+        y { }
+        '''
+        interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
+
+        self.assertTrue(interpreter)
+
+        db = definition.deserialize(interpreter.root(), interpreter)
+        print(db.todict())
+        self.assertTrue(interpreter.deserializeDiagnostics())
+        expectedDiagnostics = '''input.son:2.9-3.0: document has more than one of: [x, y] - at most one must occur!
+'''
+        self.maxDiff = None
+        self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+
 if __name__ == '__main__':
-     print ("STARTING TEST!!!")
      unittest.main()
