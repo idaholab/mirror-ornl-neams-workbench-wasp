@@ -850,11 +850,11 @@ input.son:5.13: value ro is not one of the required existing targets! Required e
 
     def test_database_AtMostConstraint(self):
         definition = InputObject()
-        definition.create("x")
-        definition.create("y")
+        definition.create("x").createSingle("id", Action=storeStr)
+        definition.create("y").createSingle("id", Action=storeStr)
 
         definition.addAtMostConstraint(AtMostConstraint(target={"x":[None], "y":[None]}))
-
+        definition.addAtMostConstraint(AtMostConstraint(target={"x/id":['foo'],"y/id":['bar']}))
         inputcontents = '''
         x { }
         y { }

@@ -304,7 +304,8 @@ class InputObject:
             # Ensure the component is terminal
             for component in selected:
                 # Unique constraints must reference terminal objects for comparison of data
-                assert component.isTerminal(), "AtMost constraints can only be applied to terminal data components!"
+                assert component.isTerminal(), \
+                "attempting to add AtMost terminal constraints to "+t+" which is not a terminal component!"
 
         if self._atmost == None:
             self._atmost = []
@@ -677,7 +678,7 @@ class AtMostConstraint:
         all_targets = {}
         for target, predicates in self._target.items():
             selected = queryRoot.select(target)
-            if len(selected) > 0:
+            if selected and len(selected) > 0:
                 if target not in all_targets:
                     all_targets[target] = {}
                 # Reserved term of None indicates any node
