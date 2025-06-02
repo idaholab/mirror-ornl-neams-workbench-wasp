@@ -679,13 +679,12 @@ class AtMostConstraint:
         for target, predicates in self._target.items():
             selected = queryRoot.select(target)
             if selected and len(selected) > 0:
-                if target not in all_targets:
-                    all_targets[target] = {}
                 # Reserved term of None indicates any node
                 none_predicate = None in predicates
                 for s in selected:
-                    if s["value"] and s.value() in predicates:
-                        all_targets[target+"="+str(s.value())] = s
+                    sr = s.storedResult()
+                    if sr is not None and sr in predicates:
+                        all_targets[target+"="+str(s.storedResult())] = s
                     elif none_predicate:
                         all_targets[target] = s
         return all_targets

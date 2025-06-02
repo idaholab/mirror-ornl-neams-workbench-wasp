@@ -850,26 +850,65 @@ input.son:5.13: value ro is not one of the required existing targets! Required e
 
     def test_database_AtMostConstraint(self):
         definition = InputObject()
-        definition.create("x").createSingle("id", Action=storeStr)
+        x= definition.create("x")
+        x.createSingle("id", Action=storeStr)
+        x.create("foo").createRequiredSingle("value", Action=storeInt)
+        x.create("bar").createRequiredSingle("value", Action=storeInt)
+        x.addAtMostConstraint(AtMostConstraint(target={"bar/value":[3], "foo/value":[3]}))
         definition.create("y").createSingle("id", Action=storeStr)
 
         definition.addAtMostConstraint(AtMostConstraint(target={"x":[None], "y":[None]}))
         definition.addAtMostConstraint(AtMostConstraint(target={"x/id":['foo'],"y/id":['bar']}))
-        inputcontents = '''
-        x { }
-        y { }
-        '''
-        interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
 
-        self.assertTrue(interpreter)
+        def atmost_component():
+            inputcontents = '''
+            x { }
+            y { }
+            '''
+            interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
 
-        db = definition.deserialize(interpreter.root(), interpreter)
-        print(db.todict())
-        self.assertTrue(interpreter.deserializeDiagnostics())
-        expectedDiagnostics = '''input.son:2.9-3.0: document has more than one of: [x, y] - at most one must occur!
+            self.assertTrue(interpreter)
+
+            db = definition.deserialize(interpreter.root(), interpreter)
+            self.assertTrue(interpreter.deserializeDiagnostics())
+            expectedDiagnostics = '''input.son:2.13-3.0: document has more than one of: [x, y] - at most one must occur!
 '''
-        self.maxDiff = None
-        self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+            self.maxDiff = None
+            self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+        atmost_component()
 
+        def atmost_cross_component_id():
+            inputcontents = '''
+            x (foo){ }
+            y (bar){ }
+            '''
+            interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
+
+            self.assertTrue(interpreter)
+
+            db = definition.deserialize(interpreter.root(), interpreter)
+            self.assertTrue(interpreter.deserializeDiagnostics())
+            expectedDiagnostics = '''input.son:2.13-3.0: document has more than one of: [x, y] - at most one must occur!
+input.son:2.13-3.0: document has more than one of: [x/id=foo, y/id=bar] - at most one must occur!
+'''
+            self.maxDiff = None
+            self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+        atmost_cross_component_id()
+
+        def atmost_value():
+            inputcontents = '''
+            x {foo=3 bar=3}
+            '''
+            interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
+
+            self.assertTrue(interpreter)
+
+            db = definition.deserialize(interpreter.root(), interpreter)
+            self.assertTrue(interpreter.deserializeDiagnostics())
+            expectedDiagnostics = '''input.son:2.13: x has more than one of: [bar/value=3, foo/value=3] - at most one must occur!
+'''
+            self.maxDiff = None
+            self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+        atmost_value()
 if __name__ == '__main__':
      unittest.main()
