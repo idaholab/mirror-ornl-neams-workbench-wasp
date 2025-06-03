@@ -639,7 +639,9 @@ class ExistsConstraint:
         '''
         all_source = []
         for s in self._source:
-            all_source.extend(queryRoot.select(s))
+            selection = queryRoot.select(s)
+            if selection is not None:
+                all_source.extend(selection)
         return all_source
 
     def targets(self, queryRoot):
@@ -649,7 +651,9 @@ class ExistsConstraint:
         '''
         all_targets = []
         for t in self._target:
-            all_targets.extend(queryRoot.select(t))
+            selection = queryRoot.select(t)
+            if selection is not None:
+                all_targets.extend(selection)
         # Add discrete values
         if self._discrete:
             all_targets.extend(self._discrete)

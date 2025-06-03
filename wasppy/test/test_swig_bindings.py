@@ -805,6 +805,10 @@ queried at: 1100,-1200,None,1400
         definition.createRequired("ref", Desc="The id reference").createRequiredSingle("value", Action=storeStr)
         definition.addExistsConstraint(ExistsConstraint(["ref/value"], target=["ids/value"], discrete=["bob", "robert"]))
 
+        # Add constraint to input that will not be exercised/exists
+        definition.createSingle("ref_02", Desc="Another id reference").createRequiredSingle("value", Action=storeStr)
+        definition.addExistsConstraint(ExistsConstraint(["ref_02/value"], target=["ids/value"]))
+
         inputcontents = '''ids=[foo bar ted]
         ref=bart
         ref=bob
