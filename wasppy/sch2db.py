@@ -1,4 +1,6 @@
 import sys
+from dataclasses import dataclass
+from collections import defaultdict
 from wasp import *
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -22,6 +24,9 @@ def indent():
 
 def is_dec_or_rule(node):
     return node.isDecorative() or node.name() in schema_rules
+
+def is_existsin(node):
+    return node.name() == 'ExistsIn'
 
 def is_val(node):
     return node.name() == 'value'
@@ -210,7 +215,7 @@ def write_createfrom_method(node):
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-def write_definition_method(node):
+def write_definition_method(node, exists):
     global indent_level
     print(indent() + 'def definition(self):')
     indent_level += 1
@@ -268,21 +273,51 @@ def write_definition_method(node):
                 else:                print('add',               end='')
             print('("' + child.name() + '", self.' + child.name() + '().definition())')
 
+    if exists_info_list := exists.get(node._nodeview.path()):
+        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        # _obj.addExistsConstraint(ExistsConstraint( \
+        #     [ "path/to/terminal/object/source" ], \
+        #     target=[ "path/to/terminal/object/01", \
+        #              "path/to/terminal/object/02", \
+        #              "path/to/terminal/object/03", \
+        #              "path/to/terminal/object/04" ], \
+        #     discrete=[ "extra_01", "extra_02", *ref_01, *ref_02 ]))
+        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        for exists_info in exists_info_list:
+            print(indent() + '_obj.addExistsConstraint(ExistsConstraint( \\')
+            indent_level += 1
+            print(indent() + '[ "' + exists_info.source + '" ], \\')
+            paths = ''
+            for target_path in exists_info.targets:
+                paths += indent() + str(' ' * 9) + '"' + target_path + '", \\\n'
+            paths = paths[len(indent()) + 9 : -4]
+            print(indent() + 'target=[ ' + paths + ' ]', end='')
+            if not any([exists_info.extras, exists_info.refs]): print('))')
+            else:
+                print(', \\')
+                discrete_values = ''
+                for extra_value in exists_info.extras:
+                    discrete_values += '"' + extra_value + '", '
+                for ref_value in exists_info.refs:
+                    discrete_values += '*' + ref_value + ', '
+                print(indent() + 'discrete=[ ' + discrete_values[:-2] + ' ]))')
+            indent_level -= 1
+
     print(indent() + 'self._definition = _obj')
     print(indent() + 'return self._definition')
     indent_level -= 1
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-def write_class(node):
+def write_class(node, exists):
     global indent_level
     print('\n' + indent() + 'class ' + node.name() + ':')
     indent_level += 1
     write_initialize_method(node)
-    write_definition_method(node)
+    write_definition_method(node, exists)
     write_createfrom_method(node)
     for child in node:
-        if is_object(child) or is_id_param(child): write_class(child)
+        if is_object(child) or is_id_param(child): write_class(child, exists)
     indent_level -= 1
 
 def write_enums(node):
@@ -298,11 +333,97 @@ def write_enums(node):
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+@dataclass
+class exists_info:
+    source: str
+    targets: list
+    extras: list
+    refs: list
+
+def first_no_backtrack_index(path):
+    for index, char in enumerate(path):
+        if char not in ['.', '/']:
+            return index
+
+def nth_slash_from_end_index(path, n):
+    count = 0
+    for index, char in enumerate(reversed(path)):
+        if char == '/':
+            count += 1
+            if count == n: return len(path) - 1 - index
+
+def nth_slash_from_beg_index(path, n):
+    count = 0
+    for index, char in enumerate(path):
+        if char == '/':
+            count += 1
+            if count == n: return index
+
+def convert_abs_to_rel_paths(sch_context, sch_targets):
+    for i in range(len(sch_targets)):
+        target_path = sch_targets[i]
+        if len(target_path) > 0 and target_path[0] == '/':
+            backtrack_count = sch_context.count('/') - 1
+            one_level_index = nth_slash_from_beg_index(target_path, 2)
+            target_path_beg = str('../' * backtrack_count)
+            target_path_end = target_path[one_level_index + 1:]
+            sch_targets[i] = target_path_beg + target_path_end
+
+def convert_exists_and_store(sch_context, sch_targets, sch_extras, sch_refs, exists):
+
+    most_backtracks = 0
+    for target_path in sch_targets:
+        non_backtrack_i = first_no_backtrack_index(target_path)
+        backtracks_path = target_path[:non_backtrack_i]
+        this_backtracks = backtracks_path.count('../')
+        if this_backtracks > most_backtracks: most_backtracks = this_backtracks
+
+    slash_end_index = nth_slash_from_end_index(sch_context, most_backtracks)
+    db_context = sch_context[:slash_end_index]
+    db_source  = sch_context[slash_end_index+1:]
+    # source paths must be to terminal nodes so add value level if needed
+    if not (db_source in ['id', 'value'] or db_source.endswith(('/id', '/value'))):
+        db_source += '/value'
+
+    db_targets = []
+    for target_path in sch_targets:
+        non_backtrack_i = first_no_backtrack_index(target_path)
+        backtracks_path = target_path[:non_backtrack_i]
+        this_backtracks = backtracks_path.count('../')
+        levels_to_reuse = most_backtracks - this_backtracks
+        slash_beg_index = nth_slash_from_beg_index(db_source, levels_to_reuse)
+        slash_beg_index = 0 if slash_beg_index is None else slash_beg_index
+        db_target_beg = db_source[:slash_beg_index]
+        db_target_mid = '/' if db_target_beg else ''
+        db_target_end = target_path[non_backtrack_i:]
+        db_target = db_target_beg + db_target_mid + db_target_end
+        # target paths must be to terminal nodes so add value level if needed
+        if not (db_target in ['id', 'value'] or db_target.endswith(('/id', '/value'))):
+            db_target += '/value'
+        db_targets.append(db_target)
+
+    exists[db_context].append(exists_info(db_source, db_targets, sch_extras, sch_refs))
+
+def gather_exists(node, exists = defaultdict(list)):
+    for child in node:
+        if is_existsin(child):
+            sch_context = node._nodeview.path()
+            sch_targets = [str(val) for val in child.child_by_name('value')]
+            sch_extras  = [str(val) for val in child.child_by_name('EXTRA')]
+            sch_refs    = [str(val) for val in child.child_by_name('EXTRAREF')]
+            convert_abs_to_rel_paths(sch_context, sch_targets)
+            convert_exists_and_store(sch_context, sch_targets, sch_extras, sch_refs, exists)
+        if not is_dec_or_rule(child): gather_exists(child, exists)
+    return exists
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
 def write_database(schema_root):
     print('from wasp import *')
     print('from Database import *')
+    exists = gather_exists(schema_root)
     for child in schema_root:
-        if is_object(child): write_class(child)
+        if is_object(child): write_class(child, exists)
         elif is_list(child): write_enums(child)
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -477,7 +477,7 @@ class InputObject:
                     else:
                         tv = t
                     targets.append(tv)
-                if sv not in targets:
+                if sv.lower() not in (tval.lower() for tval in targets):
                     dr.interpreter.createErrorDiagnostic(s.node, str(s.node)+" is not one of the required existing targets! Required existing targets are "+", ".join(targets)+"!")
 
     def _conductAtMostChecks(self, dr:DeserializedResult):
