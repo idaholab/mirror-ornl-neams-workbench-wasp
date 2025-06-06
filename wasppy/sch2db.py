@@ -28,6 +28,9 @@ def is_dec_or_rule(node):
 def is_existsin(node):
     return node.name() == 'ExistsIn'
 
+def is_uniqueness(node):
+    return node.name() == 'ChildUniqueness'
+
 def is_val(node):
     return node.name() == 'value'
 
@@ -215,7 +218,7 @@ def write_createfrom_method(node):
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-def write_definition_method(node, exists):
+def write_definition_method(node, exists, uniques):
     global indent_level
     print(indent() + 'def definition(self):')
     indent_level += 1
@@ -303,21 +306,37 @@ def write_definition_method(node, exists):
                 print(indent() + 'discrete=[ ' + discrete_values[:-2] + ' ]))')
             indent_level -= 1
 
+    if unique_rule_list := uniques.get(node._nodeview.path()):
+        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        # _obj.addUniqueConstraint([ "path/to/terminal/object/01", \
+        #                            "path/to/terminal/object/02", \
+        #                            "path/to/terminal/object/03", \
+        #                            "path/to/terminal/object/04" ])
+        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        for unique_rule in unique_rule_list:
+            print(indent() + '_obj.addUniqueConstraint(', end='')
+            paths = ''
+            for unique_path in unique_rule:
+                paths += indent() + str(' ' * 27) + '"' + unique_path + '", \\\n'
+            paths = paths[len(indent()) + 27 : -4]
+            print('[ ' + paths + ' ])')
+
     print(indent() + 'self._definition = _obj')
     print(indent() + 'return self._definition')
     indent_level -= 1
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-def write_class(node, exists):
+def write_class(node, exists, uniques):
     global indent_level
     print('\n' + indent() + 'class ' + node.name() + ':')
     indent_level += 1
     write_initialize_method(node)
-    write_definition_method(node, exists)
+    write_definition_method(node, exists, uniques)
     write_createfrom_method(node)
     for child in node:
-        if is_object(child) or is_id_param(child): write_class(child, exists)
+        if is_object(child) or is_id_param(child):
+            write_class(child, exists, uniques)
     indent_level -= 1
 
 def write_enums(node):
@@ -404,7 +423,25 @@ def convert_exists_and_store(sch_context, sch_targets, sch_extras, sch_refs, exi
 
     exists[db_context].append(exists_info(db_source, db_targets, sch_extras, sch_refs))
 
-def gather_exists(node, exists = defaultdict(list)):
+def convert_unique_and_store(sch_context, sch_paths, uniques):
+    db_paths = []
+    for db_path in sch_paths:
+        # unique paths should not reference parent context so error if needed
+        assert not db_path.startswith("../"), \
+            'ChildUniqueness path "' + db_path + '" references parent context'
+        # unique paths must be to terminal nodes so add value level if needed
+        if not (db_path in ['id', 'value'] or db_path.endswith(('/id', '/value'))):
+            db_path += '/value'
+        # context must map to class so fix paths if class will not be created
+        if db_path == 'value' and len(sch_paths) == 1:
+            parent_end_index = nth_slash_from_end_index(sch_context, 1)
+            db_context = sch_context[:parent_end_index]
+            db_path    = sch_context[parent_end_index+1:] + '/value'
+        else: db_context = sch_context
+        db_paths.append(db_path)
+    uniques[db_context].append(db_paths)
+
+def gather_context_rules(node, exists = defaultdict(list), uniques = defaultdict(list)):
     for child in node:
         if is_existsin(child):
             sch_context = node._nodeview.path()
@@ -413,17 +450,21 @@ def gather_exists(node, exists = defaultdict(list)):
             sch_refs    = [str(val) for val in child.child_by_name('EXTRAREF')]
             convert_abs_to_rel_paths(sch_context, sch_targets)
             convert_exists_and_store(sch_context, sch_targets, sch_extras, sch_refs, exists)
-        if not is_dec_or_rule(child): gather_exists(child, exists)
-    return exists
+        elif is_uniqueness(child):
+            sch_context = node._nodeview.path()
+            sch_paths = [str(val) for val in child.child_by_name('value')]
+            convert_unique_and_store(sch_context, sch_paths, uniques)
+        if not is_dec_or_rule(child): gather_context_rules(child, exists, uniques)
+    return exists, uniques
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 def write_database(schema_root):
     print('from wasp import *')
     print('from Database import *')
-    exists = gather_exists(schema_root)
+    exists, uniques = gather_context_rules(schema_root)
     for child in schema_root:
-        if is_object(child): write_class(child, exists)
+        if is_object(child): write_class(child, exists, uniques)
         elif is_list(child): write_enums(child)
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
