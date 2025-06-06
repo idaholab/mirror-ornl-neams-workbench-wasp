@@ -150,7 +150,7 @@ def write_initialize_method(node):
     print(indent() + 'self._definition = None')
     for child in node:
         if not is_dec_or_rule(child):
-            print(indent() + 'self._' + child.name() + ' = None')
+            print(indent() + 'self.' + child.name() + ' = None')
         # if is_object(child):
         #     print(indent() + 'self._' + child.name() + ' = self.' + child.name() + '()')
         # elif not is_dec_or_rule(child):
@@ -174,7 +174,7 @@ def write_createfrom_method(node):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
             print(indent() + 'if do["' + child.name() + '"] is not None:')
             indent_level += 1
-            print(indent() + 'result._' + child.name() + ' = do["' + child.name() + '"]')
+            print(indent() + 'result.' + child.name() + ' = do["' + child.name() + '"]')
             indent_level -= 1
 
         elif is_param(child):
@@ -191,7 +191,7 @@ def write_createfrom_method(node):
             print(indent() + 'if len(do["' + child.name() + '"]) > 0:')
             indent_level += 1
             value_access = 'value' if is_val_single(child) else 'valuelist'
-            print(indent() + 'result._' + child.name() + ' = ', end='')
+            print(indent() + 'result.' + child.name() + ' = ', end='')
             if is_single(child):
                 print('do["' + child.name() + '"].' + value_access + '()')
             else:
@@ -208,9 +208,9 @@ def write_createfrom_method(node):
             print(indent() + 'if len(do["' + child.name() + '"]) > 0:')
             indent_level += 1
             if is_single(child):
-                print(indent() + 'result._' + child.name() + ' = self.' + child.name() + '().createFrom(do["' + child.name() + '"])')
+                print(indent() + 'result.' + child.name() + ' = self._' + child.name() + '().createFrom(do["' + child.name() + '"])')
             else:
-                print(indent() + 'result._' + child.name() + ' = [self.' + child.name() + '().createFrom(it) for it in do["' + child.name() + '"]]')
+                print(indent() + 'result.' + child.name() + ' = [self._' + child.name() + '().createFrom(it) for it in do["' + child.name() + '"]]')
             indent_level -= 1
 
     print(indent() + 'return result')
@@ -274,7 +274,7 @@ def write_definition_method(node, exists, uniques):
             else:
                 if is_single(child): print('addSingle',         end='')
                 else:                print('add',               end='')
-            print('("' + child.name() + '", self.' + child.name() + '().definition())')
+            print('("' + child.name() + '", self._' + child.name() + '().definition())')
 
     if exists_info_list := exists.get(node._nodeview.path()):
         # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -329,7 +329,7 @@ def write_definition_method(node, exists, uniques):
 
 def write_class(node, exists, uniques):
     global indent_level
-    print('\n' + indent() + 'class ' + node.name() + ':')
+    print('\n' + indent() + 'class _' + node.name() + ':')
     indent_level += 1
     write_initialize_method(node)
     write_definition_method(node, exists, uniques)
