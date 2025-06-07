@@ -69,9 +69,6 @@ def is_list(node):
             return False
     return len(node.value) > 0
 
-def is_required(node):
-    return len(node.MinOccurs) > 0 and int(node.MinOccurs[0]) > 0
-
 def is_single(node):
     return len(node.MaxOccurs) > 0 and int(node.MaxOccurs[0]) == 1
 
@@ -91,6 +88,25 @@ def is_number(value):
     try: float(value)
     except ValueError: return False
     return True
+
+def is_int(value):
+    if value is None: return False
+    try: int(value)
+    except ValueError: return False
+    return True
+
+def get_occ_attrs(node):
+    occ_attrs = ''
+    for rule in ['MinOccurs', 'MaxOccurs']:
+        if len(node[rule]) > 0:
+            rule_val = str(node[rule][0])
+            if is_int(rule_val):
+                occ_attrs += ', ' + rule + '=' + rule_val
+    return occ_attrs
+
+def get_val_occ_attrs(node):
+    if len(node.value) > 0: return get_occ_attrs(node.value[0])
+    else:                   return ''
 
 def get_range_attr(node, rule):
     rule_val = ''
@@ -151,17 +167,13 @@ def write_initialize_method(node):
     for child in node:
         if not is_dec_or_rule(child):
             print(indent() + 'self.' + child.name() + ' = None')
-        # if is_object(child):
-        #     print(indent() + 'self._' + child.name() + ' = self.' + child.name() + '()')
-        # elif not is_dec_or_rule(child):
-        #     print(indent() + 'self._' + child.name() + ' = None')
     indent_level -= 1
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 def write_createfrom_method(node):
     global indent_level
-    print(indent() + 'def createFrom(self, do:"DeserializedObject"):')
+    print(indent() + 'def createFrom(self, dr:DeserializedResult):')
     indent_level += 1
     print(indent() + 'result = self.__class__()')
 
@@ -169,48 +181,48 @@ def write_createfrom_method(node):
 
         if is_id(child) or is_param_val(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            # if do["id_or_value"] is not None:
-            #     result._id = do["id_or_value"]
+            # if dr["id_or_value"] is not None:
+            #     result._id = dr["id_or_value"]
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + 'if do["' + child.name() + '"] is not None:')
+            print(indent() + 'if dr["' + child.name() + '"] is not None:')
             indent_level += 1
-            print(indent() + 'result.' + child.name() + ' = do["' + child.name() + '"]')
+            print(indent() + 'result.' + child.name() + ' = dr["' + child.name() + '"]')
             indent_level -= 1
 
         elif is_param(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            # if len(do["param_name"]) > 0:
-            #     result._param_name = do["param_name"].value()
+            # if len(dr["param_name"]) > 0:
+            #     result._param_name = dr["param_name"].value()
             #     or
-            #     result._param_name = do["param_name"].valuelist()
+            #     result._param_name = dr["param_name"].valuelist()
             #     or
-            #     result._param_name = [it.value() for it in do["param_name"]]
+            #     result._param_name = [it.value() for it in dr["param_name"]]
             #     or
-            #     result._param_name = [it.valuelist() for it in do["param_name"]]
+            #     result._param_name = [it.valuelist() for it in dr["param_name"]]
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + 'if len(do["' + child.name() + '"]) > 0:')
+            print(indent() + 'if len(dr["' + child.name() + '"]) > 0:')
             indent_level += 1
             value_access = 'value' if is_val_single(child) else 'valuelist'
             print(indent() + 'result.' + child.name() + ' = ', end='')
             if is_single(child):
-                print('do["' + child.name() + '"].' + value_access + '()')
+                print('dr["' + child.name() + '"].' + value_access + '()')
             else:
-                print('[it.' + value_access + '() for it in do["' + child.name() + '"]]')
+                print('[it.' + value_access + '() for it in dr["' + child.name() + '"]]')
             indent_level -= 1
 
         elif is_object(child) or is_id_param(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            # if len(do["subobj"]) > 0:
-            #     result._subobj = self.subobj().createFrom(do["subobj"])
+            # if len(dr["subobj"]) > 0:
+            #     result._subobj = self.subobj().createFrom(dr["subobj"])
             #     or
-            #     result._subobj = [self.subobj().createFrom(it) for it in do["subobj"]]
+            #     result._subobj = [self.subobj().createFrom(it) for it in dr["subobj"]]
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + 'if len(do["' + child.name() + '"]) > 0:')
+            print(indent() + 'if len(dr["' + child.name() + '"]) > 0:')
             indent_level += 1
             if is_single(child):
-                print(indent() + 'result.' + child.name() + ' = self._' + child.name() + '().createFrom(do["' + child.name() + '"])')
+                print(indent() + 'result.' + child.name() + ' = self._' + child.name() + '().createFrom(dr["' + child.name() + '"])')
             else:
-                print(indent() + 'result.' + child.name() + ' = [self._' + child.name() + '().createFrom(it) for it in do["' + child.name() + '"]]')
+                print(indent() + 'result.' + child.name() + ' = [self._' + child.name() + '().createFrom(it) for it in dr["' + child.name() + '"]]')
             indent_level -= 1
 
     print(indent() + 'return result')
@@ -229,52 +241,25 @@ def write_definition_method(node, exists, uniques):
 
         if is_id(child) or is_param_val(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            # _obj.createRequiredSingle("id_or_value", Desc="Description")
+            # _obj.create("id_or_value", (Min,Max)Occurs=X, (Min,Max)Val(Exc,Inc)=Y, Action=store(Int,Float,Str))
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + '_obj.', end='')
-            if is_required(child):
-                if is_single(child): print('createRequiredSingle', end='')
-                else:                print('createRequired',       end='')
-            else:
-                if is_single(child): print('createSingle',         end='')
-                else:                print('create',               end='')
-            print('("' + child.name() + '"' + get_val_attrs(child) + get_val_store(child) + ')')
+            print(indent() + '_obj.create("' + child.name() + '"' + get_occ_attrs(child) + get_val_attrs(child) + get_val_store(child) + ')')
 
         elif is_param(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            # _obj.createSingle("param_name", Desc="Description") \
+            # _obj.create("param_name", (Min,Max)Occurs=X, Desc="Description") \
+            #     .create("value", (Min,Max)Occurs=X, (Min,Max)Val(Exc,Inc)=Y, Action=store(Int,Float,Str))
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + '_obj.', end='')
-            if is_required(child):
-                if is_single(child): print('createRequiredSingle', end='')
-                else:                print('createRequired',       end='')
-            else:
-                if is_single(child): print('createSingle',         end='')
-                else:                print('create',               end='')
-            print('("' + child.name() + '"' + get_desc_attr(child) + ') \\')
+            print(indent() + '_obj.create("' + child.name() + '"' + get_occ_attrs(child) + get_desc_attr(child) + ') \\')
             indent_level += 1
-
-            # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            #     .createRequiredSingle("value")
-            # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + '.', end='')
-            if is_val_single(child): print('createRequiredSingle', end='')
-            else:                    print('createRequired',       end='')
-            print('("value"' + get_val_attrs(child) + get_val_store(child) + ')')
+            print(indent() + '.create("value"' + get_val_occ_attrs(child) + get_val_attrs(child) + get_val_store(child) + ')')
             indent_level -= 1
 
         elif is_object(child) or is_id_param(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            # _obj.addRequiredSingle("subobj", self.subobj().definition())
+            # _obj.add("subobj", self._subobj().definition(), (Min,Max)Occurs=X)
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + '_obj.', end='')
-            if is_required(child):
-                if is_single(child): print('addRequiredSingle', end='')
-                else:                print('addRequired',       end='')
-            else:
-                if is_single(child): print('addSingle',         end='')
-                else:                print('add',               end='')
-            print('("' + child.name() + '", self._' + child.name() + '().definition())')
+            print(indent() + '_obj.add("' + child.name() + '", self._' + child.name() + '().definition()' + get_occ_attrs(child) + ')')
 
     if exists_info_list := exists.get(node._nodeview.path()):
         # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
