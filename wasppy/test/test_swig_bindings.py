@@ -809,11 +809,61 @@ queried at: 1100,-1200,None,1400
         definition.createSingle("ref_02", Desc="Another id reference").createRequiredSingle("value", Action=storeStr)
         definition.addExistsConstraint(ExistsConstraint(["ref_02/value"], target=["ids/value"]))
 
+        class obj_with_pass_defaults:
+            def definition(self):
+                definition = InputObject()
+                definition.create("param_pass_enums", Default="red").createSingle("value", Enums=["red", "blue"], Action=storeStr)
+                definition.create("param_pass_exist", Default="ted").createSingle("value", Action=storeStr)
+                return definition
+        class obj_with_fail_defaults:
+            def definition(self):
+                definition = InputObject()
+                definition.create("param_fail_enums", Default="bad").createSingle("value", Enums=["red", "blue"], Action=storeStr)
+                definition.create("param_fail_exist", Default="abc").createSingle("value", Action=storeStr)
+                definition.create("param_fail_unque", Default="xyz").createSingle("value", Action=storeStr)
+                return definition
+        definition.add("obj_with_pass_defaults", obj_with_pass_defaults().definition())
+        definition.add("obj_with_fail_defaults", obj_with_fail_defaults().definition())
+        definition.addExistsConstraint(ExistsConstraint(["obj_with_pass_defaults/param_pass_exist/value"], target=["ids/value"]))
+        definition.addExistsConstraint(ExistsConstraint(["obj_with_fail_defaults/param_fail_exist/value"], target=["ids/value"]))
+        definition.addUniqueConstraint(["obj_with_fail_defaults/param_fail_unque/value"])
+
         inputcontents = '''ids=[foo bar ted]
         ref=bart
         ref=bob
         ref=foo
         ref=ro
+        obj_with_pass_defaults{
+            % this object has parameters with
+            % default values which would pass
+            % both enums and existence checks
+        }
+        obj_with_fail_defaults{
+            % this object has parameters with
+            % default values which would fail
+            % both enums and existence checks
+
+            % the enums check passes with the
+            % default but the existence check
+            % fails with an odd error message
+
+            % there is another parameter here
+            % failing its unique check due to
+            % having a default in two objects
+        }
+        obj_with_fail_defaults{
+            % this object has parameters with
+            % default values which would fail
+            % both enums and existence checks
+
+            % the enums check passes with the
+            % default but the existence check
+            % fails with an odd error message
+
+            % there is another parameter here
+            % failing its unique check due to
+            % having a default in two objects
+        }
         '''
         interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
 
@@ -821,8 +871,36 @@ queried at: 1100,-1200,None,1400
 
         db = definition.deserialize(interpreter.root(), interpreter)
         self.assertTrue(interpreter.deserializeDiagnostics())
-        expectedDiagnostics = '''input.son:2.13: value bart is not one of the required existing targets! Required existing targets are foo, bar, ted, bob, robert!
+        expectedDiagnostics = '''input.son:11.9-23.0: obj_with_fail_defaults xyz must be unique but is duplicate to obj_with_fail_defaults on line 24 column 9
+input.son:24.9-36.0: obj_with_fail_defaults xyz must be unique but is duplicate to obj_with_fail_defaults on line 11 column 9
+input.son:2.13: value bart is not one of the required existing targets! Required existing targets are foo, bar, ted, bob, robert!
 input.son:5.13: value ro is not one of the required existing targets! Required existing targets are foo, bar, ted, bob, robert!
+input.son:11.9-23.0: obj_with_fail_defaults obj_with_fail_defaults{
+            % this object has parameters with
+            % default values which would fail
+            % both enums and existence checks
+
+            % the enums check passes with the
+            % default but the existence check
+            % fails with an odd error message
+
+            % there is another parameter here
+            % failing its unique check due to
+            % having a default in two objects
+        } is not one of the required existing targets! Required existing targets are foo, bar, ted!
+input.son:24.9-36.0: obj_with_fail_defaults obj_with_fail_defaults{
+            % this object has parameters with
+            % default values which would fail
+            % both enums and existence checks
+
+            % the enums check passes with the
+            % default but the existence check
+            % fails with an odd error message
+
+            % there is another parameter here
+            % failing its unique check due to
+            % having a default in two objects
+        } is not one of the required existing targets! Required existing targets are foo, bar, ted!
 '''
         self.maxDiff = None
         self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
