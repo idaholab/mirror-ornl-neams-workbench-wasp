@@ -1,6 +1,6 @@
 import unittest
 from wasp import *
-from Database import InputObject, storeFloat, storeInt, storeStr, ExistsConstraint, AtMostConstraint
+from Database import InputObject, storeFloat, storeInt, storeStr, ExistsConstraint, SourcePredicatedTarget
 import math
 
 class LinearModel:
@@ -875,32 +875,8 @@ queried at: 1100,-1200,None,1400
 input.son:24.9-36.0: obj_with_fail_defaults xyz must be unique but is duplicate to obj_with_fail_defaults on line 11 column 9
 input.son:2.13: value bart is not one of the required existing targets! Required existing targets are foo, bar, ted, bob, robert!
 input.son:5.13: value ro is not one of the required existing targets! Required existing targets are foo, bar, ted, bob, robert!
-input.son:11.9-23.0: obj_with_fail_defaults obj_with_fail_defaults{
-            % this object has parameters with
-            % default values which would fail
-            % both enums and existence checks
-
-            % the enums check passes with the
-            % default but the existence check
-            % fails with an odd error message
-
-            % there is another parameter here
-            % failing its unique check due to
-            % having a default in two objects
-        } is not one of the required existing targets! Required existing targets are foo, bar, ted!
-input.son:24.9-36.0: obj_with_fail_defaults obj_with_fail_defaults{
-            % this object has parameters with
-            % default values which would fail
-            % both enums and existence checks
-
-            % the enums check passes with the
-            % default but the existence check
-            % fails with an odd error message
-
-            % there is another parameter here
-            % failing its unique check due to
-            % having a default in two objects
-        } is not one of the required existing targets! Required existing targets are foo, bar, ted!
+input.son:11.9-23.0: obj_with_fail_defaults abc is not one of the required existing targets! Required existing targets are foo, bar, ted!
+input.son:24.9-36.0: obj_with_fail_defaults abc is not one of the required existing targets! Required existing targets are foo, bar, ted!
 '''
         self.maxDiff = None
         self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
@@ -936,12 +912,13 @@ input.son:24.9-36.0: obj_with_fail_defaults obj_with_fail_defaults{
         x.createSingle("id", Action=storeStr)
         x.create("foo").createRequiredSingle("value", Action=storeInt)
         x.create("bar").createRequiredSingle("value", Action=storeInt)
-        x.addAtMostConstraint(AtMostConstraint(target={"bar/value":[3], "foo/value":[3]}))
+        x.addAtMostConstraint(SourcePredicatedTarget(target={"bar/value":[3], "foo/value":[3]}))
         definition.create("y").createSingle("id", Action=storeStr)
+        definition.create("z").createSingle("id", Action=storeStr)
 
-        definition.addAtMostConstraint(AtMostConstraint(target={"x":[None], "y":[None]}))
-        definition.addAtMostConstraint(AtMostConstraint(target={"x/id":['foo'],"y/id":['bar']}))
-
+        definition.addAtMostConstraint(SourcePredicatedTarget(target={"x":[None], "y":[None]}))
+        definition.addAtMostConstraint(SourcePredicatedTarget(target={"x/id":['foo'],"y/id":['bar']}))
+        definition.addAtMostConstraint(SourcePredicatedTarget(source="x/id", target={"z/id":['foo'],"y/id":['bar']}))
         def atmost_component():
             inputcontents = '''
             x { }
@@ -953,7 +930,7 @@ input.son:24.9-36.0: obj_with_fail_defaults obj_with_fail_defaults{
 
             db = definition.deserialize(interpreter.root(), interpreter)
             self.assertTrue(interpreter.deserializeDiagnostics())
-            expectedDiagnostics = '''input.son:2.13-3.0: document has more than one of: [x, y] - at most one must occur!
+            expectedDiagnostics = '''input.son:2.13-3.0: document has more than 1 of: [x, y] - at most 1 must occur!
 '''
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
@@ -963,6 +940,7 @@ input.son:24.9-36.0: obj_with_fail_defaults obj_with_fail_defaults{
             inputcontents = '''
             x (foo){ }
             y (bar){ }
+            z (foo){ }
             '''
             interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
 
@@ -970,8 +948,9 @@ input.son:24.9-36.0: obj_with_fail_defaults obj_with_fail_defaults{
 
             db = definition.deserialize(interpreter.root(), interpreter)
             self.assertTrue(interpreter.deserializeDiagnostics())
-            expectedDiagnostics = '''input.son:2.13-3.0: document has more than one of: [x, y] - at most one must occur!
-input.son:2.13-3.0: document has more than one of: [x/id=foo, y/id=bar] - at most one must occur!
+            expectedDiagnostics = '''input.son:2.13-4.0: document has more than 1 of: [x, y] - at most 1 must occur!
+input.son:2.13-4.0: document has more than 1 of: [x/id=foo, y/id=bar] - at most 1 must occur!
+input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bar] - at most 1 must occur!
 '''
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
@@ -987,10 +966,37 @@ input.son:2.13-3.0: document has more than one of: [x/id=foo, y/id=bar] - at mos
 
             db = definition.deserialize(interpreter.root(), interpreter)
             self.assertTrue(interpreter.deserializeDiagnostics())
-            expectedDiagnostics = '''input.son:2.13: x has more than one of: [bar/value=3, foo/value=3] - at most one must occur!
+            expectedDiagnostics = '''input.son:2.13: x has more than 1 of: [bar/value=3, foo/value=3] - at most 1 must occur!
 '''
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
         atmost_value()
+
+    def test_database_AtLeastConstraint(self):
+        definition = InputObject()
+        x= definition.create("x")
+        x.createSingle("id", Action=storeStr)
+        x.create("foo").createRequiredSingle("value", Action=storeInt)
+        x.create("bar").createRequiredSingle("value", Action=storeInt)
+        x.addAtLeastConstraint(SourcePredicatedTarget(target={"bar/value":[3], "foo/value":[3]}))
+        definition.create("y").createSingle("id", Action=storeStr)
+        definition.create("z").createSingle("id", Action=storeStr)
+
+        definition.addAtLeastConstraint(SourcePredicatedTarget(target={"x":[None], "y":[None]}))
+        def atleast_component():
+            inputcontents = '''
+                z{}
+            '''
+            interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
+
+            self.assertTrue(interpreter)
+
+            db = definition.deserialize(interpreter.root(), interpreter)
+            self.assertTrue(interpreter.deserializeDiagnostics())
+            expectedDiagnostics = '''input.son:2.17: document has fewer than 1 of: [x, y] - at least 1 must occur!
+'''
+            self.maxDiff = None
+            self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+        atleast_component()
 if __name__ == '__main__':
      unittest.main()

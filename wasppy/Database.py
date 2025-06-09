@@ -210,6 +210,7 @@ class InputObject:
         self._minValExc = kwargs.pop("MinValExc", None)
         self._minValInc = kwargs.pop("MinValInc", None)
         self._atmost    = None
+        self._atleast   = None
         self._unique    = None # list(list(str)): list of path context to data which must be unique
         self._exists    = None
 
@@ -289,11 +290,12 @@ class InputObject:
 
         return current if len(current) > 0 else None
 
-    def addAtMostConstraint(self, am:'AtMostConstraint'):
+    def addAtMostConstraint(self, am:'SourcePredicatedTarget'):
         '''Add an AtMostConstraint to this object
 
             Raises: exception if referenced targets do not exist or are not terminal
         '''
+        assert am._source is None or self.select(am._source), "Unable to verify at most constraint for source! Constraint must reference an existing component!"
         # Check that target exist and are terminal
         for t, v in am._target.items():
             selected = self.select(t)
@@ -310,6 +312,29 @@ class InputObject:
         if self._atmost == None:
             self._atmost = []
         self._atmost.append(am)
+
+    def addAtLeastConstraint(self, al:'SourcePredicatedTarget'):
+        '''Add an AtLeastConstraint to this object
+
+            Raises: exception if referenced targets do not exist or are not terminal
+        '''
+        assert al._source is None or self.select(al._source), "Unable to verify at least constraint for source! Constraint must reference an existing component!"
+        # Check that target exist and are terminal
+        for t, v in al._target.items():
+            selected = self.select(t)
+            assert selected is not None, "Unable to verify at list constraint for "+t+"! Constraints must refer to existing component!"
+            # If no value is associated with the target (i.e., targets[t] = [None])
+            # skip checking that the component is terminal (i.e., will have a value)
+            if v == [None]: continue
+            # Ensure the component is terminal
+            for component in selected:
+                # Unique constraints must reference terminal objects for comparison of data
+                assert component.isTerminal(), \
+                "attempting to add AtLeast terminal constraints to "+t+" which is not a terminal component!"
+
+        if self._atleast == None:
+            self._atleast = []
+        self._atleast.append(al)
 
     def addExistsConstraint(self, ec:'ExistsConstraint'):
         '''Add an ExistsConstraint to this object
@@ -477,18 +502,43 @@ class InputObject:
                     else:
                         tv = t
                     targets.append(tv)
-                if sv.lower() not in (tval.lower() for tval in targets):
-                    dr.interpreter.createErrorDiagnostic(s.node, str(s.node)+" is not one of the required existing targets! Required existing targets are "+", ".join(targets)+"!")
+                if sv not in targets:
+                    origin = None
+                    if s.node.child_count() == 0:
+                        origin = str(s.node)
+                    else:
+                        origin = str(sv)
+                    dr.interpreter.createErrorDiagnostic(s.node, origin+" is not one of the required existing targets! Required existing targets are "+", ".join(targets)+"!")
 
     def _conductAtMostChecks(self, dr:DeserializedResult):
         if self._atmost is None: return
 
         for constraint in self._atmost:
+            source = constraint.source(dr)
+            # The targets are predicated on source existing
+            # Skip target constaint logic if source is None
+            if source is None:
+                continue
             targets = constraint.targets(dr)
             if (len(targets) > constraint.count()):
                 dr.interpreter.createErrorDiagnostic(dr.node,
-                            "has more than one of: ["
-                            +", ".join(targets)+"] - at most one must occur!")
+                            "has more than "+str(constraint.count())+" of: ["
+                            +", ".join(targets)+"] - at most "+str(constraint.count())+" must occur!")
+
+    def _conductAtLeastChecks(self, dr:DeserializedResult):
+        if self._atleast is None: return
+
+        for constraint in self._atleast:
+            source = constraint.source(dr)
+            # The targets are predicated on source existing
+            # Skip target constaint logic if source is None
+            if source is None:
+                continue
+            targets = constraint.targets(dr)
+            if (len(targets) < constraint.count()):
+                dr.interpreter.createErrorDiagnostic(dr.node,
+                            "has fewer than "+str(constraint.count())+" of: ["
+                            +", ".join(constraint._target.keys())+"] - at least " + str(constraint.count())+" must occur!")
 
     def _conductAvailableChecks(self, dr:DeserializedResult):
         # Either this is leaf or parent
@@ -508,6 +558,9 @@ class InputObject:
 
                 # conduct at most constraint checks
                 self._conductAtMostChecks(dr)
+
+                # conduct at least constraint checks
+                self._conductAtLeastChecks(dr)
             else:
                 self._conductChecks(dr)
 
@@ -659,18 +712,28 @@ class ExistsConstraint:
             all_targets.extend(self._discrete)
         return all_targets
 
-class AtMostConstraint:
-    '''AtMost Constraint class provides ability to list data targets where at most x
-    must exist.
-        AtMost(target={"child/id"=[None,"ted", 1]... }, count=1)
+class SourcePredicatedTarget:
+    '''This class provides data container for contextually predicated target relationship constraints (AtMost, AtLeast, Exactly)
+    between data.
+        SourcePredicatedTarget(source="child/path"|None, target={"child/id"=[None,"ted", 1]... }, count=1)
+        \param source (str) is prerequisite node that must exist for application of target constrain logic
+        \param target (dict("path":[None|value1...valuen]))
+
     '''
     def __init__(self, **kwargs):
+        self._source = kwargs.pop("source", None)
         self._target = kwargs.pop("target", {})
         self._count = kwargs.pop("count", 1)
-        assert type(self._target) is dict, "AtMostConstraint target attribute must be a dict of targets!"
-        assert len(self._target) > 0, "AtMostConstraint target attribute must not be an empty list of target contexts!"
-        assert self._count > 0, "AtMostConstraint count must be positive!"
-        assert len(kwargs) == 0, "AtMostConstraint has unknown keyword arguments! "+str(kwargs)
+        assert type(self._target) is dict, "SourcePredicateTarget target attribute must be a dict of targets!"
+        assert len(self._target) > 0, "SourcePredicateTarget target attribute must not be an empty list of target contexts!"
+        assert self._count > 0, "SourcePredicateTarget count must be positive!"
+        assert len(kwargs) == 0, "SourcePredicateTarget has unknown keyword arguments! "+str(kwargs)
+
+    def source(self, queryRoot):
+        if self._source is not None:
+            return queryRoot.select(self._source)
+        # source == None is shorthand for self
+        return self
 
     def targets(self, queryRoot):
         '''Obtain the set of targets given the queryRoot
