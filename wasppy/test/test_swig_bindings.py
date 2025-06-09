@@ -950,7 +950,7 @@ input.son:24.9-36.0: obj_with_fail_defaults abc is not one of the required exist
             self.assertTrue(interpreter.deserializeDiagnostics())
             expectedDiagnostics = '''input.son:2.13-4.0: document has more than 1 of: [x, y] - at most 1 must occur!
 input.son:2.13-4.0: document has more than 1 of: [x/id=foo, y/id=bar] - at most 1 must occur!
-input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bar] - at most 1 must occur!
+input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bar] - at most 1 must occur when id on line 2 column 16 is present!
 '''
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
@@ -983,6 +983,7 @@ input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bar] - at most 
         definition.create("z").createSingle("id", Action=storeStr)
 
         definition.addAtLeastConstraint(SourcePredicatedTarget(target={"x":[None], "y":[None]}))
+        definition.addAtLeastConstraint(SourcePredicatedTarget(source="z/id", target={"x/id":["bar"], "y/id":["foo"]}))
         def atleast_component():
             inputcontents = '''
                 z{}
@@ -998,5 +999,23 @@ input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bar] - at most 
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
         atleast_component()
+        def atleast_sourced_component():
+            inputcontents = '''
+                y{}
+                x{}
+                z(id){} % requires bar id'd x or foo id'd y to be present
+            '''
+            interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
+
+            self.assertTrue(interpreter)
+
+            db = definition.deserialize(interpreter.root(), interpreter)
+            self.assertTrue(interpreter.deserializeDiagnostics())
+            expectedDiagnostics = '''input.son:3.17: x has fewer than 1 of: [bar/value=3, foo/value=3] - at least 1 must occur!
+input.son:2.17-4.0: document has fewer than 1 of: [x/id=bar, y/id=foo] - at least 1 must occur when id on line 4 column 19 is present!
+'''
+            self.maxDiff = None
+            self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+        atleast_sourced_component()
 if __name__ == '__main__':
      unittest.main()

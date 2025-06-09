@@ -519,11 +519,12 @@ class InputObject:
             # Skip target constaint logic if source is None
             if source is None:
                 continue
+            context = "" if type(source) is not list else " when " + source[0].node.info() + " is present"
             targets = constraint.targets(dr)
             if (len(targets) > constraint.count()):
                 dr.interpreter.createErrorDiagnostic(dr.node,
                             "has more than "+str(constraint.count())+" of: ["
-                            +", ".join(targets)+"] - at most "+str(constraint.count())+" must occur!")
+                            +", ".join(targets)+"] - at most "+str(constraint.count())+" must occur" + context + "!")
 
     def _conductAtLeastChecks(self, dr:DeserializedResult):
         if self._atleast is None: return
@@ -535,10 +536,11 @@ class InputObject:
             if source is None:
                 continue
             targets = constraint.targets(dr)
+            context = "" if type(source) is not list else " when " + source[0].node.info() + " is present"
             if (len(targets) < constraint.count()):
                 dr.interpreter.createErrorDiagnostic(dr.node,
                             "has fewer than "+str(constraint.count())+" of: ["
-                            +", ".join(constraint._target.keys())+"] - at least " + str(constraint.count())+" must occur!")
+                            +", ".join(constraint.targets_predicated())+"] - at least " + str(constraint.count())+" must occur" + context + "!")
 
     def _conductAvailableChecks(self, dr:DeserializedResult):
         # Either this is leaf or parent
@@ -756,6 +758,18 @@ class SourcePredicatedTarget:
                         all_targets[target] = s
         return all_targets
 
+    def targets_predicated(self):
+        '''Obtain the list of targets with assigned predicates
+        /path/to/target, /path/to/target=foo
+        '''
+        strs = []
+        for target, values in self._target.items():
+            for v in values:
+                if v is None:
+                    strs.append(target)
+                else:
+                    strs.append(target+"="+str(v))
+        return strs
     def count(self):
         return self._count
 
