@@ -211,6 +211,7 @@ class InputObject:
         self._minValInc = kwargs.pop("MinValInc", None)
         self._atmost    = None
         self._atleast   = None
+        self._exactly   = None
         self._unique    = None # list(list(str)): list of path context to data which must be unique
         self._exists    = None
 
@@ -322,7 +323,7 @@ class InputObject:
         # Check that target exist and are terminal
         for t, v in al._target.items():
             selected = self.select(t)
-            assert selected is not None, "Unable to verify at list constraint for "+t+"! Constraints must refer to existing component!"
+            assert selected is not None, "Unable to verify at least constraint for "+t+"! Constraints must refer to existing component!"
             # If no value is associated with the target (i.e., targets[t] = [None])
             # skip checking that the component is terminal (i.e., will have a value)
             if v == [None]: continue
@@ -335,6 +336,29 @@ class InputObject:
         if self._atleast == None:
             self._atleast = []
         self._atleast.append(al)
+
+    def addExactlyConstraint(self, exactly:'SourcePredicatedTarget'):
+        '''Add an Eactly constraint to this object
+
+            Raises: exception if referenced targets do not exist or are not terminal
+        '''
+        assert exactly._source is None or self.select(exactly._source), "Unable to verify exactly constraint for source! Constraint must reference an existing component!"
+        # Check that target exist and are terminal
+        for t, v in exactly._target.items():
+            selected = self.select(t)
+            assert selected is not None, "Unable to verify exactly constraint for "+t+"! Constraints must refer to existing component!"
+            # If no value is associated with the target (i.e., targets[t] = [None])
+            # skip checking that the component is terminal (i.e., will have a value)
+            if v == [None]: continue
+            # Ensure the component is terminal
+            for component in selected:
+                # Unique constraints must reference terminal objects for comparison of data
+                assert component.isTerminal(), \
+                "attempting to add Exactly terminal constraints to "+t+" which is not a terminal component!"
+
+        if self._exactly == None:
+            self._exactly = []
+        self._exactly.append(exactly)
 
     def addExistsConstraint(self, ec:'ExistsConstraint'):
         '''Add an ExistsConstraint to this object
@@ -542,6 +566,22 @@ class InputObject:
                             "has fewer than "+str(constraint.count())+" of: ["
                             +", ".join(constraint.targets_predicated())+"] - at least " + str(constraint.count())+" must occur" + context + "!")
 
+    def _conductExactlyChecks(self, dr:DeserializedResult):
+        if self._exactly is None: return
+
+        for constraint in self._exactly:
+            source = constraint.source(dr)
+            # The targets are predicated on source existing
+            # Skip target constaint logic if source is None
+            if source is None:
+                continue
+            targets = constraint.targets(dr)
+            context = "" if type(source) is not list else " when " + source[0].node.info() + " is present"
+            if len(targets) != constraint.count():
+                dr.interpreter.createErrorDiagnostic(dr.node,
+                            "has "+str(len(targets))+" of: ["
+                            +", ".join(constraint.targets_predicated())+"] - exactly " + str(constraint.count())+" must occur" + context + "!")
+
     def _conductAvailableChecks(self, dr:DeserializedResult):
         # Either this is leaf or parent
         # Leaf available checks are value range, type, enumeration, etc.
@@ -563,6 +603,9 @@ class InputObject:
 
                 # conduct at least constraint checks
                 self._conductAtLeastChecks(dr)
+
+                # conduct exactly constraint checks
+                self._conductExactlyChecks(dr)
             else:
                 self._conductChecks(dr)
 

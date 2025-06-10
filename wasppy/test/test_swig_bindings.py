@@ -1017,5 +1017,52 @@ input.son:2.17-4.0: document has fewer than 1 of: [x/id=bar, y/id=foo] - at leas
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
         atleast_sourced_component()
+
+    def test_database_ExactlyConstraint(self):
+        definition = InputObject()
+        x= definition.create("x")
+        x.createSingle("id", Action=storeStr)
+        x.create("foo").createRequiredSingle("value", Action=storeInt)
+        x.create("bar").createRequiredSingle("value", Action=storeInt)
+        x.addExactlyConstraint(SourcePredicatedTarget(target={"bar/value":[3], "foo/value":[3]}))
+        definition.create("y").createSingle("id", Action=storeStr)
+        definition.create("z").createSingle("id", Action=storeStr)
+
+        definition.addExactlyConstraint(SourcePredicatedTarget(target={"x":[None], "y":[None]}))
+        definition.addExactlyConstraint(SourcePredicatedTarget(source="z/id", target={"x/id":["bar"], "y/id":["foo"]}))
+        def exactly_component():
+            inputcontents = '''
+                z{}
+            '''
+            interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
+
+            self.assertTrue(interpreter)
+
+            db = definition.deserialize(interpreter.root(), interpreter)
+            self.assertTrue(interpreter.deserializeDiagnostics())
+            expectedDiagnostics = '''input.son:2.17: document has 0 of: [x, y] - exactly 1 must occur!
+'''
+            self.maxDiff = None
+            self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+        exactly_component()
+        def exactly_sourced_component():
+            inputcontents = '''
+                y{}
+                x{}
+                z(id){} % requires bar id'd x or foo id'd y to be present
+            '''
+            interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
+
+            self.assertTrue(interpreter)
+
+            db = definition.deserialize(interpreter.root(), interpreter)
+            self.assertTrue(interpreter.deserializeDiagnostics())
+            expectedDiagnostics = '''input.son:3.17: x has 0 of: [bar/value=3, foo/value=3] - exactly 1 must occur!
+input.son:2.17-4.0: document has 2 of: [x, y] - exactly 1 must occur!
+input.son:2.17-4.0: document has 0 of: [x/id=bar, y/id=foo] - exactly 1 must occur when id on line 4 column 19 is present!
+'''
+            self.maxDiff = None
+            self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+        exactly_sourced_component()
 if __name__ == '__main__':
      unittest.main()
