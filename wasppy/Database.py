@@ -520,13 +520,12 @@ class InputObject:
                 sv = str(s.storedResult())
                 targets = []
                 for t in target:
-                    # TODO - account for discrete target values (not deserialized result)
                     if type(t) is DeserializedResult:
                         tv = str(t.storedResult())
                     else:
                         tv = t
                     targets.append(tv)
-                if sv not in targets:
+                if sv.lower() not in (tval.lower() for tval in targets):
                     origin = None
                     if s.node.child_count() == 0:
                         origin = str(s.node)
@@ -720,7 +719,6 @@ class ExistsConstraint:
         self._source = source # list(str) source data that must exist in given targets or range
         self._target = None # list(str) - target data that must exist if being referenced
         self._discrete = None # list(str) - discrete values
-        # TODO add Discrete
         self._target = kwargs.pop("target", None)
         self._discrete = kwargs.pop("discrete", None)
         assert type(source) is list, "ExistsConstraints source must be a list of source contexts!"
