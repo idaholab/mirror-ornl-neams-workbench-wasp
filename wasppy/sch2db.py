@@ -118,7 +118,7 @@ def get_range_attr(node, rule):
     else:                   return ''
 
 def get_enums_attr(node):
-    rule_val = ''
+    rule_val = None
     if len(node.value) > 0 and len(node.value[0].ValEnums) > 0:
         rule_val = node.value[0].ValEnums[0]
     elif len(node.ValEnums) > 0:
@@ -157,6 +157,41 @@ def get_val_store(node):
     else:                    val_store = 'Str'
     return ', Action=store' + val_store
 
+def has_existsin(node):
+    if (len(node.value) > 0 and len(node.value[0].ExistsIn) > 0 or
+        len(node.ExistsIn) > 0): return True
+    return False
+
+def get_quote(val_type, str_val):
+    if   val_type == 'Int'  and is_int(str_val):    quote = ''
+    elif val_type == 'Real' and is_number(str_val): quote = ''
+    else:                                           quote = '"'
+    return quote
+
+def get_def_attr(node):
+    if has_existsin(node): return ''
+    rule_val = ''
+    if len(node.value) > 0 and len(node.value[0].InputDefault) > 0:
+        rule_val = str(node.value[0].InputDefault[0])
+    elif len(node.InputDefault) > 0:
+        rule_val = str(node.InputDefault[0])
+    rule_val = rule_val.strip(' "\'\n\t')
+    def_attr = ''
+    if len(rule_val) > 0:
+        val_type = get_val_type(node)
+        if (not is_val(node) and not is_val_single(node) or
+                is_val(node) and not is_single(node)):
+            val_list = ''
+            for item in rule_val.split():
+                quote = get_quote(val_type, item)
+                val_list += quote + item + quote + ', '
+            def_val = '[' + val_list[:-2] + ']'
+        else:
+            quote = get_quote(val_type, rule_val)
+            def_val = quote + rule_val + quote
+        def_attr = ', Default=' + def_val
+    return def_attr
+
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 def write_initialize_method(node):
@@ -181,8 +216,9 @@ def write_createfrom_method(node):
 
         if is_id(child) or is_param_val(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            # if dr["id_or_value"] is not None:
-            #     result._id = dr["id_or_value"]
+            # if dr["id"] is not None: result._id = dr["id"]
+            # or
+            # if dr["value"] is not None: result._value = dr["value"]
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
             print(indent() + 'if dr["' + child.name() + '"] is not None:')
             indent_level += 1
@@ -220,9 +256,11 @@ def write_createfrom_method(node):
             print(indent() + 'if len(dr["' + child.name() + '"]) > 0:')
             indent_level += 1
             if is_single(child):
-                print(indent() + 'result.' + child.name() + ' = self._' + child.name() + '().createFrom(dr["' + child.name() + '"])')
+                print(indent() + 'result.' + child.name() + ' = self._' + child.name()
+                      + '().createFrom(dr["' + child.name() + '"])')
             else:
-                print(indent() + 'result.' + child.name() + ' = [self._' + child.name() + '().createFrom(it) for it in dr["' + child.name() + '"]]')
+                print(indent() + 'result.' + child.name() + ' = [self._' + child.name()
+                      + '().createFrom(it) for it in dr["' + child.name() + '"]]')
             indent_level -= 1
 
     print(indent() + 'return result')
@@ -241,25 +279,34 @@ def write_definition_method(node, exists, uniques):
 
         if is_id(child) or is_param_val(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            # _obj.create("id_or_value", (Min,Max)Occurs=X, (Min,Max)Val(Exc,Inc)=Y, Action=store(Int,Float,Str))
+            # _obj.create("id", (Min,Max)Occurs=X, (Min,Max)Val(Exc,Inc)=Y, Action=store(Int,Float,Str)) or
+            # _obj.create("value", (Min,Max)Occurs=X, (Min,Max)Val(Exc,Inc)=Y, Action=store(Int,Float,Str))
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + '_obj.create("' + child.name() + '"' + get_occ_attrs(child) + get_val_attrs(child) + get_val_store(child) + ')')
+            print(indent() + '_obj.create("' + child.name()
+                  + '"' + get_occ_attrs(child) + get_val_attrs(child)
+                  + get_def_attr(child) + get_val_store(child) + ')')
 
         elif is_param(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            # _obj.create("param_name", (Min,Max)Occurs=X, Desc="Description") \
+            # _obj.create("param_name", (Min,Max)Occurs=X, Default=Z, Desc="Description") \
             #     .create("value", (Min,Max)Occurs=X, (Min,Max)Val(Exc,Inc)=Y, Action=store(Int,Float,Str))
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + '_obj.create("' + child.name() + '"' + get_occ_attrs(child) + get_desc_attr(child) + ') \\')
+            print(indent() + '_obj.create("' + child.name()
+                  + '"' + get_occ_attrs(child) + get_def_attr(child)
+                  + get_desc_attr(child) + ') \\')
             indent_level += 1
-            print(indent() + '.create("value"' + get_val_occ_attrs(child) + get_val_attrs(child) + get_val_store(child) + ')')
+            print(indent() + '.create("value"'
+                  + get_val_occ_attrs(child) + get_val_attrs(child)
+                  + get_val_store(child) + ')')
             indent_level -= 1
 
         elif is_object(child) or is_id_param(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
             # _obj.add("subobj", self._subobj().definition(), (Min,Max)Occurs=X)
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + '_obj.add("' + child.name() + '", self._' + child.name() + '().definition()' + get_occ_attrs(child) + ')')
+            print(indent() + '_obj.add("' + child.name()
+                  + '", self._' + child.name() + '().definition()'
+                  + get_occ_attrs(child) + ')')
 
     if exists_info_list := exists.get(node._nodeview.path()):
         # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
