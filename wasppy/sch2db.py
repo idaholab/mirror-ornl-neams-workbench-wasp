@@ -194,6 +194,35 @@ def get_def_attr(node):
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+def write_exists_constraint(exists_info):
+    global indent_level
+    indent_level += 1
+    print(indent() + '[ "' + exists_info.source + '" ], \\')
+    paths = ''
+    for target_path in exists_info.targets:
+        paths += indent() + str(' ' * 9) + '"' + target_path + '", \\\n'
+    paths = paths[len(indent()) + 9 : -4]
+    print(indent() + 'target=[ ' + paths + ' ]', end='')
+    if not any([exists_info.extras, exists_info.refs]): print('))')
+    else:
+        print(', \\')
+        discrete_values = ''
+        for extra_value in exists_info.extras:
+            discrete_values += '"' + extra_value + '", '
+        for ref_value in exists_info.refs:
+            discrete_values += '*' + ref_value + ', '
+        print(indent() + 'discrete=[ ' + discrete_values[:-2] + ' ]))')
+    indent_level -= 1
+
+def write_unique_constraint(unique_info):
+    paths = ''
+    for target_path in unique_info.targets:
+        paths += indent() + str(' ' * 27) + '"' + target_path + '", \\\n'
+    paths = paths[len(indent()) + 27 : -4]
+    print('[ ' + paths + ' ])')
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
 def write_initialize_method(node):
     global indent_level
     print(indent() + 'def __init__(self, params=None):')
@@ -268,7 +297,7 @@ def write_createfrom_method(node):
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-def write_definition_method(node, exists, uniques):
+def write_definition_method(node, target_rules):
     global indent_level
     print(indent() + 'def definition(self):')
     indent_level += 1
@@ -308,50 +337,30 @@ def write_definition_method(node, exists, uniques):
                   + '", self._' + child.name() + '().definition()'
                   + get_occ_attrs(child) + ')')
 
-    if exists_info_list := exists.get(node._nodeview.path()):
+    if exists_info_list := target_rules['exists'].get(node._nodeview.path()):
         # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
         # _obj.addExistsConstraint(ExistsConstraint( \
-        #     [ "path/to/terminal/object/source" ], \
-        #     target=[ "path/to/terminal/object/01", \
-        #              "path/to/terminal/object/02", \
-        #              "path/to/terminal/object/03", \
-        #              "path/to/terminal/object/04" ], \
+        #     [ "path/to/terminal/source/context" ], \
+        #     target=[ "path/to/terminal/target/01", \
+        #              "path/to/terminal/target/02", \
+        #              "path/to/terminal/target/03", \
+        #              "path/to/terminal/target/04" ], \
         #     discrete=[ "extra_01", "extra_02", *ref_01, *ref_02 ]))
         # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
         for exists_info in exists_info_list:
             print(indent() + '_obj.addExistsConstraint(ExistsConstraint( \\')
-            indent_level += 1
-            print(indent() + '[ "' + exists_info.source + '" ], \\')
-            paths = ''
-            for target_path in exists_info.targets:
-                paths += indent() + str(' ' * 9) + '"' + target_path + '", \\\n'
-            paths = paths[len(indent()) + 9 : -4]
-            print(indent() + 'target=[ ' + paths + ' ]', end='')
-            if not any([exists_info.extras, exists_info.refs]): print('))')
-            else:
-                print(', \\')
-                discrete_values = ''
-                for extra_value in exists_info.extras:
-                    discrete_values += '"' + extra_value + '", '
-                for ref_value in exists_info.refs:
-                    discrete_values += '*' + ref_value + ', '
-                print(indent() + 'discrete=[ ' + discrete_values[:-2] + ' ]))')
-            indent_level -= 1
+            write_exists_constraint(exists_info)
 
-    if unique_rule_list := uniques.get(node._nodeview.path()):
+    if unique_info_list := target_rules['uniques'].get(node._nodeview.path()):
         # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-        # _obj.addUniqueConstraint([ "path/to/terminal/object/01", \
-        #                            "path/to/terminal/object/02", \
-        #                            "path/to/terminal/object/03", \
-        #                            "path/to/terminal/object/04" ])
+        # _obj.addUniqueConstraint([ "path/to/terminal/target/01", \
+        #                            "path/to/terminal/target/02", \
+        #                            "path/to/terminal/target/03", \
+        #                            "path/to/terminal/target/04" ])
         # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-        for unique_rule in unique_rule_list:
+        for unique_info in unique_info_list:
             print(indent() + '_obj.addUniqueConstraint(', end='')
-            paths = ''
-            for unique_path in unique_rule:
-                paths += indent() + str(' ' * 27) + '"' + unique_path + '", \\\n'
-            paths = paths[len(indent()) + 27 : -4]
-            print('[ ' + paths + ' ])')
+            write_unique_constraint(unique_info)
 
     print(indent() + 'self._definition = _obj')
     print(indent() + 'return self._definition')
@@ -359,16 +368,16 @@ def write_definition_method(node, exists, uniques):
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-def write_class(node, exists, uniques):
+def write_class(node, target_rules):
     global indent_level
     print('\n' + indent() + 'class _' + node.name() + ':')
     indent_level += 1
     write_initialize_method(node)
-    write_definition_method(node, exists, uniques)
+    write_definition_method(node, target_rules)
     write_createfrom_method(node)
     for child in node:
         if is_object(child) or is_id_param(child):
-            write_class(child, exists, uniques)
+            write_class(child, target_rules)
     indent_level -= 1
 
 def write_enums(node):
@@ -391,112 +400,158 @@ class exists_info:
     extras: list
     refs: list
 
+@dataclass
+class unique_info:
+    targets: list
+
 def first_no_backtrack_index(path):
     for index, char in enumerate(path):
         if char not in ['.', '/']:
             return index
+    return len(path)
 
 def nth_slash_from_end_index(path, n):
+    if n == 0: return len(path)
     count = 0
     for index, char in enumerate(reversed(path)):
         if char == '/':
             count += 1
             if count == n: return len(path) - 1 - index
+    return 0
 
 def nth_slash_from_beg_index(path, n):
+    if n == 0: return 0
     count = 0
     for index, char in enumerate(path):
         if char == '/':
             count += 1
             if count == n: return index
+    return len(path)
 
-def convert_abs_to_rel_paths(sch_context, sch_targets):
-    for i in range(len(sch_targets)):
-        target_path = sch_targets[i]
-        if len(target_path) > 0 and target_path[0] == '/':
-            backtrack_count = sch_context.count('/') - 1
-            one_level_index = nth_slash_from_beg_index(target_path, 2)
-            target_path_beg = str('../' * backtrack_count)
-            target_path_end = target_path[one_level_index + 1:]
-            sch_targets[i] = target_path_beg + target_path_end
+def need_val_level(path):
+    return not (path in ['id', 'value'] or path.endswith(('/id', '/value')))
+
+def get_relative_path(sch_context, sch_target):
+    backtrack_count = sch_context.count('/') - 1
+    one_level_index = nth_slash_from_beg_index(sch_target, 2)
+    sch_target_beg = str('../' * backtrack_count)
+    sch_target_end = sch_target[one_level_index + 1:]
+    sch_target_rel = sch_target_beg + sch_target_end
+    return sch_target_rel
+
+def get_most_backtracks(sch_targets):
+    most_backtracks = 0
+    for sch_target in sch_targets:
+        non_backtrack_i = first_no_backtrack_index(sch_target)
+        backtracks_path = sch_target[:non_backtrack_i]
+        this_backtracks = backtracks_path.count('../')
+        if this_backtracks > most_backtracks:
+            most_backtracks = this_backtracks
+    return most_backtracks
+
+def get_db_target(most_backtracks, sch_target, db_source):
+    non_backtrack_i = first_no_backtrack_index(sch_target)
+    backtracks_path = sch_target[:non_backtrack_i]
+    this_backtracks = backtracks_path.count('../')
+    levels_to_reuse = most_backtracks - this_backtracks
+    slash_beg_index = nth_slash_from_beg_index(db_source, levels_to_reuse)
+    db_target_beg = db_source[:slash_beg_index]
+    db_target_mid = '/' if db_target_beg else ''
+    db_target_end = sch_target[non_backtrack_i:]
+    db_target = db_target_beg + db_target_mid + db_target_end
+    return db_target
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 def convert_exists_and_store(sch_context, sch_targets, sch_extras, sch_refs, exists):
 
-    most_backtracks = 0
-    for target_path in sch_targets:
-        non_backtrack_i = first_no_backtrack_index(target_path)
-        backtracks_path = target_path[:non_backtrack_i]
-        this_backtracks = backtracks_path.count('../')
-        if this_backtracks > most_backtracks: most_backtracks = this_backtracks
+    # walk over target list and change any absolute paths into relative paths
+    for i in range(len(sch_targets)):
+        sch_target = sch_targets[i]
+        if sch_target.startswith('/'):
+            sch_target_rel = get_relative_path(sch_context, sch_target)
+            sch_targets[i] = sch_target_rel
 
+    # use top level of targets to determine database context and source paths
+    most_backtracks = get_most_backtracks(sch_targets)
     slash_end_index = nth_slash_from_end_index(sch_context, most_backtracks)
     db_context = sch_context[:slash_end_index]
     db_source  = sch_context[slash_end_index+1:]
-    # source paths must be to terminal nodes so add value level if needed
-    if not (db_source in ['id', 'value'] or db_source.endswith(('/id', '/value'))):
-        db_source += '/value'
+
+    # all source paths must be to terminal nodes so add value level if needed
+    if need_val_level(db_source): db_source += '/value'
 
     db_targets = []
-    for target_path in sch_targets:
-        non_backtrack_i = first_no_backtrack_index(target_path)
-        backtracks_path = target_path[:non_backtrack_i]
-        this_backtracks = backtracks_path.count('../')
-        levels_to_reuse = most_backtracks - this_backtracks
-        slash_beg_index = nth_slash_from_beg_index(db_source, levels_to_reuse)
-        slash_beg_index = 0 if slash_beg_index is None else slash_beg_index
-        db_target_beg = db_source[:slash_beg_index]
-        db_target_mid = '/' if db_target_beg else ''
-        db_target_end = target_path[non_backtrack_i:]
-        db_target = db_target_beg + db_target_mid + db_target_end
+    for sch_target in sch_targets:
+
+        # build database target path out of schema target and database source
+        db_target = get_db_target(most_backtracks, sch_target, db_source)
+
         # target paths must be to terminal nodes so add value level if needed
-        if not (db_target in ['id', 'value'] or db_target.endswith(('/id', '/value'))):
-            db_target += '/value'
+        if need_val_level(db_target): db_target += '/value'
+
         db_targets.append(db_target)
 
     exists[db_context].append(exists_info(db_source, db_targets, sch_extras, sch_refs))
 
-def convert_unique_and_store(sch_context, sch_paths, uniques):
-    db_paths = []
-    for db_path in sch_paths:
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+def convert_unique_and_store(sch_context, sch_targets, node, uniques):
+
+    db_targets = []
+    for sch_target in sch_targets:
+
         # unique paths should not reference parent context so error if needed
-        assert not db_path.startswith("../"), \
-            'ChildUniqueness path "' + db_path + '" references parent context'
-        # unique paths must be to terminal nodes so add value level if needed
-        if not (db_path in ['id', 'value'] or db_path.endswith(('/id', '/value'))):
-            db_path += '/value'
+        assert not sch_target.startswith('../'), \
+            'ChildUniqueness path "' + sch_target + '" references parent context'
+
         # context must map to class so fix paths if class will not be created
-        if db_path == 'value' and len(sch_paths) == 1:
+        if is_val(node) and node.parent() and is_param(node.parent()):
+            parent_end_index = nth_slash_from_end_index(sch_context, 2)
+            db_context = sch_context[:parent_end_index]
+            db_target  = sch_context[parent_end_index+1:] + '/value'
+        elif is_param(node):
             parent_end_index = nth_slash_from_end_index(sch_context, 1)
             db_context = sch_context[:parent_end_index]
-            db_path    = sch_context[parent_end_index+1:] + '/value'
-        else: db_context = sch_context
-        db_paths.append(db_path)
-    uniques[db_context].append(db_paths)
+            db_target  = sch_context[parent_end_index+1:] + '/value'
+        else:
+            db_context = sch_context
+            db_target  = sch_target
 
-def gather_context_rules(node, exists = defaultdict(list), uniques = defaultdict(list)):
+        # unique paths must be to terminal nodes so add value level if needed
+        if need_val_level(db_target): db_target += '/value'
+
+        db_targets.append(db_target)
+
+    uniques[db_context].append(unique_info(db_targets))
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+def gather_target_rules(node, target_rules = defaultdict(lambda: defaultdict(list))):
     for child in node:
         if is_existsin(child):
             sch_context = node._nodeview.path()
             sch_targets = [str(val) for val in child.child_by_name('value')]
             sch_extras  = [str(val) for val in child.child_by_name('EXTRA')]
             sch_refs    = [str(val) for val in child.child_by_name('EXTRAREF')]
-            convert_abs_to_rel_paths(sch_context, sch_targets)
+            exists = target_rules['exists']
             convert_exists_and_store(sch_context, sch_targets, sch_extras, sch_refs, exists)
         elif is_uniqueness(child):
             sch_context = node._nodeview.path()
-            sch_paths = [str(val) for val in child.child_by_name('value')]
-            convert_unique_and_store(sch_context, sch_paths, uniques)
-        if not is_dec_or_rule(child): gather_context_rules(child, exists, uniques)
-    return exists, uniques
+            sch_targets = [str(val) for val in child.child_by_name('value')]
+            uniques = target_rules['uniques']
+            convert_unique_and_store(sch_context, sch_targets, node, uniques)
+        if not is_dec_or_rule(child): gather_target_rules(child, target_rules)
+    return target_rules
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 def write_database(schema_root):
     print('from wasp import *')
     print('from Database import *')
-    exists, uniques = gather_context_rules(schema_root)
+    target_rules = gather_target_rules(schema_root)
     for child in schema_root:
-        if is_object(child): write_class(child, exists, uniques)
+        if is_object(child): write_class(child, target_rules)
         elif is_list(child): write_enums(child)
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
