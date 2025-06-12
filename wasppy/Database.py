@@ -303,7 +303,7 @@ class InputObject:
             assert selected is not None, "Unable to verify at most constraint for "+t+"! Constraints must refer to existing component!"
             # If no value is associated with the target (i.e., targets[t] = [None])
             # skip checking that the component is terminal (i.e., will have a value)
-            if v == [None]: continue
+            if v == [None] or v == None: continue
             # Ensure the component is terminal
             for component in selected:
                 # Unique constraints must reference terminal objects for comparison of data
@@ -326,7 +326,7 @@ class InputObject:
             assert selected is not None, "Unable to verify at least constraint for "+t+"! Constraints must refer to existing component!"
             # If no value is associated with the target (i.e., targets[t] = [None])
             # skip checking that the component is terminal (i.e., will have a value)
-            if v == [None]: continue
+            if v == [None] or v == None: continue
             # Ensure the component is terminal
             for component in selected:
                 # Unique constraints must reference terminal objects for comparison of data
@@ -349,7 +349,7 @@ class InputObject:
             assert selected is not None, "Unable to verify exactly constraint for "+t+"! Constraints must refer to existing component!"
             # If no value is associated with the target (i.e., targets[t] = [None])
             # skip checking that the component is terminal (i.e., will have a value)
-            if v == [None]: continue
+            if v == [None] or v == None: continue
             # Ensure the component is terminal
             for component in selected:
                 # Unique constraints must reference terminal objects for comparison of data
@@ -789,11 +789,12 @@ class SourcePredicatedTarget:
         for target, predicates in self._target.items():
             selected = queryRoot.select(target)
             if selected and len(selected) > 0:
+                pred_list = True if isinstance(predicates, list) else False
                 # Reserved term of None indicates any node
-                none_predicate = None in predicates
+                none_predicate = None in predicates if pred_list else predicates is None
                 for s in selected:
                     sr = s.storedResult()
-                    if sr is not None and sr in predicates:
+                    if sr is not None and (sr in predicates if pred_list else sr == predicates):
                         all_targets[target+"="+str(s.storedResult())] = s
                     elif none_predicate:
                         all_targets[target] = s
@@ -805,6 +806,10 @@ class SourcePredicatedTarget:
         '''
         strs = []
         for target, values in self._target.items():
+            if not isinstance(values, list):
+                if values is None: strs.append(target)
+                else:              strs.append(target+"="+str(values))
+                continue
             for v in values:
                 if v is None:
                     strs.append(target)

@@ -912,13 +912,13 @@ input.son:24.9-36.0: obj_with_fail_defaults abc is not one of the required exist
         x.createSingle("id", Action=storeStr)
         x.create("foo").createRequiredSingle("value", Action=storeInt)
         x.create("bar").createRequiredSingle("value", Action=storeInt)
-        x.addAtMostConstraint(SourcePredicatedTarget(target={"bar/value":[3], "foo/value":[3]}))
+        x.addAtMostConstraint(SourcePredicatedTarget(target={"bar/value":[3,7], "foo/value":3}))
         definition.create("y").createSingle("id", Action=storeStr)
         definition.create("z").createSingle("id", Action=storeStr)
 
-        definition.addAtMostConstraint(SourcePredicatedTarget(target={"x":[None], "y":[None]}))
-        definition.addAtMostConstraint(SourcePredicatedTarget(target={"x/id":['foo'],"y/id":['bar']}))
-        definition.addAtMostConstraint(SourcePredicatedTarget(source="x/id", target={"z/id":['foo'],"y/id":['bar']}))
+        definition.addAtMostConstraint(SourcePredicatedTarget(target={"x":None, "y":[None]}))
+        definition.addAtMostConstraint(SourcePredicatedTarget(target={"x/id":['foo'],"y/id":'bar'}))
+        definition.addAtMostConstraint(SourcePredicatedTarget(source="x/id", target={"z/id":'foo',"y/id":['bar']}))
         def atmost_component():
             inputcontents = '''
             x { }
@@ -958,7 +958,7 @@ input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bar] - at most 
 
         def atmost_value():
             inputcontents = '''
-            x {foo=3 bar=3}
+            x {foo=3 bar=7 bar=3}
             '''
             interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
 
@@ -966,7 +966,7 @@ input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bar] - at most 
 
             db = definition.deserialize(interpreter.root(), interpreter)
             self.assertTrue(interpreter.deserializeDiagnostics())
-            expectedDiagnostics = '''input.son:2.13: x has more than 1 of: [bar/value=3, foo/value=3] - at most 1 must occur!
+            expectedDiagnostics = '''input.son:2.13: x has more than 1 of: [bar/value=7, bar/value=3, foo/value=3] - at most 1 must occur!
 '''
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
@@ -978,12 +978,12 @@ input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bar] - at most 
         x.createSingle("id", Action=storeStr)
         x.create("foo").createRequiredSingle("value", Action=storeInt)
         x.create("bar").createRequiredSingle("value", Action=storeInt)
-        x.addAtLeastConstraint(SourcePredicatedTarget(target={"bar/value":[3], "foo/value":[3]}))
+        x.addAtLeastConstraint(SourcePredicatedTarget(target={"bar/value":[3,7], "foo/value":3}))
         definition.create("y").createSingle("id", Action=storeStr)
         definition.create("z").createSingle("id", Action=storeStr)
 
-        definition.addAtLeastConstraint(SourcePredicatedTarget(target={"x":[None], "y":[None]}))
-        definition.addAtLeastConstraint(SourcePredicatedTarget(source="z/id", target={"x/id":["bar"], "y/id":["foo"]}))
+        definition.addAtLeastConstraint(SourcePredicatedTarget(target={"x":None, "y":[None]}))
+        definition.addAtLeastConstraint(SourcePredicatedTarget(source="z/id", target={"x/id":["bar"], "y/id":"foo"}))
         def atleast_component():
             inputcontents = '''
                 z{}
@@ -1011,7 +1011,7 @@ input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bar] - at most 
 
             db = definition.deserialize(interpreter.root(), interpreter)
             self.assertTrue(interpreter.deserializeDiagnostics())
-            expectedDiagnostics = '''input.son:3.17: x has fewer than 1 of: [bar/value=3, foo/value=3] - at least 1 must occur!
+            expectedDiagnostics = '''input.son:3.17: x has fewer than 1 of: [bar/value=3, bar/value=7, foo/value=3] - at least 1 must occur!
 input.son:2.17-4.0: document has fewer than 1 of: [x/id=bar, y/id=foo] - at least 1 must occur when id on line 4 column 19 is present!
 '''
             self.maxDiff = None
@@ -1024,12 +1024,12 @@ input.son:2.17-4.0: document has fewer than 1 of: [x/id=bar, y/id=foo] - at leas
         x.createSingle("id", Action=storeStr)
         x.create("foo").createRequiredSingle("value", Action=storeInt)
         x.create("bar").createRequiredSingle("value", Action=storeInt)
-        x.addExactlyConstraint(SourcePredicatedTarget(target={"bar/value":[3], "foo/value":[3]}))
+        x.addExactlyConstraint(SourcePredicatedTarget(target={"bar/value":3, "foo/value":[3,7]}))
         definition.create("y").createSingle("id", Action=storeStr)
         definition.create("z").createSingle("id", Action=storeStr)
 
-        definition.addExactlyConstraint(SourcePredicatedTarget(target={"x":[None], "y":[None]}))
-        definition.addExactlyConstraint(SourcePredicatedTarget(source="z/id", target={"x/id":["bar"], "y/id":["foo"]}))
+        definition.addExactlyConstraint(SourcePredicatedTarget(target={"x":[None], "y":None}))
+        definition.addExactlyConstraint(SourcePredicatedTarget(source="z/id", target={"x/id":"bar", "y/id":["foo"]}))
         def exactly_component():
             inputcontents = '''
                 z{}
@@ -1057,7 +1057,7 @@ input.son:2.17-4.0: document has fewer than 1 of: [x/id=bar, y/id=foo] - at leas
 
             db = definition.deserialize(interpreter.root(), interpreter)
             self.assertTrue(interpreter.deserializeDiagnostics())
-            expectedDiagnostics = '''input.son:3.17: x has 0 of: [bar/value=3, foo/value=3] - exactly 1 must occur!
+            expectedDiagnostics = '''input.son:3.17: x has 0 of: [bar/value=3, foo/value=3, foo/value=7] - exactly 1 must occur!
 input.son:2.17-4.0: document has 2 of: [x, y] - exactly 1 must occur!
 input.son:2.17-4.0: document has 0 of: [x/id=bar, y/id=foo] - exactly 1 must occur when id on line 4 column 19 is present!
 '''
