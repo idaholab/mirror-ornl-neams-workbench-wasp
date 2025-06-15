@@ -794,8 +794,14 @@ class SourcePredicatedTarget:
                 none_predicate = None in predicates if pred_list else predicates is None
                 for s in selected:
                     sr = s.storedResult()
-                    if sr is not None and (sr in predicates if pred_list else sr == predicates):
-                        all_targets[target+"="+str(s.storedResult())] = s
+                    if sr is not None:
+                        target_match = False
+                        if pred_list and str(sr).lower() in (str(pval).lower() for pval in predicates):
+                            target_match = True
+                        elif not pred_list and str(sr).lower() == str(predicates).lower():
+                            target_match = True
+                        if target_match:
+                            all_targets[target+"="+str(s.storedResult())] = s
                     elif none_predicate:
                         all_targets[target] = s
         return all_targets

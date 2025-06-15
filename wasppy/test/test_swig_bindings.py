@@ -939,7 +939,7 @@ input.son:24.9-36.0: obj_with_fail_defaults abc is not one of the required exist
         def atmost_cross_component_id():
             inputcontents = '''
             x (foo){ }
-            y (bar){ }
+            y (bAr){ }
             z (foo){ }
             '''
             interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
@@ -949,8 +949,8 @@ input.son:24.9-36.0: obj_with_fail_defaults abc is not one of the required exist
             db = definition.deserialize(interpreter.root(), interpreter)
             self.assertTrue(interpreter.deserializeDiagnostics())
             expectedDiagnostics = '''input.son:2.13-4.0: document has more than 1 of: [x, y] - at most 1 must occur!
-input.son:2.13-4.0: document has more than 1 of: [x/id=foo, y/id=bar] - at most 1 must occur!
-input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bar] - at most 1 must occur when id on line 2 column 16 is present!
+input.son:2.13-4.0: document has more than 1 of: [x/id=foo, y/id=bAr] - at most 1 must occur!
+input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bAr] - at most 1 must occur when id on line 2 column 16 is present!
 '''
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
