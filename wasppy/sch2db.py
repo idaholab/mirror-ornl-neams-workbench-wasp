@@ -31,6 +31,15 @@ def is_existsin(node):
 def is_uniqueness(node):
     return node.name() == 'ChildUniqueness'
 
+def is_atmostone(node):
+    return node.name() == 'ChildAtMostOne'
+
+def is_exactlyone(node):
+    return node.name() == 'ChildExactlyOne'
+
+def is_atleastone(node):
+    return node.name() == 'ChildAtLeastOne'
+
 def is_val(node):
     return node.name() == 'value'
 
@@ -221,6 +230,28 @@ def write_unique_constraint(unique_info):
     paths = paths[len(indent()) + 27 : -4]
     print('[ ' + paths + ' ])')
 
+def write_select_constraint(select_info):
+    global indent_level
+    indent_level += 1
+    if len(select_info.source) > 0:
+        print(indent() + 'source="' + select_info.source + '", \\')
+    items = ''
+    for target_path, target_vals in select_info.targets.items():
+        rule_path = '"' + target_path + '"'
+        if len(target_vals) == 1:
+            item = target_vals[0]
+            rule_val = 'None' if item is None else '"' + item + '"'
+        else:
+            val_list = ''
+            for item in target_vals:
+                val_item = 'None' if item is None else '"' + item + '"'
+                val_list += val_item + ', '
+            rule_val = '[' + val_list[:-2] + ']'
+        items += indent() + str(' ' * 9) + rule_path + ':' + rule_val + ', \\\n'
+    items = items[len(indent()) + 9 : -4]
+    print(indent() + 'target={ ' + items + ' }))')
+    indent_level -= 1
+
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 def write_initialize_method(node):
@@ -362,6 +393,39 @@ def write_definition_method(node, target_rules):
             print(indent() + '_obj.addUniqueConstraint(', end='')
             write_unique_constraint(unique_info)
 
+    if atmost_info_list := target_rules['atmost'].get(node._nodeview.path()):
+        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        # _obj.addAtMostConstraint(SourcePredicatedTarget( \
+        #     source="path/to/select/root/source/context", \
+        #     target={ "path/to/some/target/context":None, \
+        #              "path/to/terminal/target":"value" }))
+        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        for atmost_info in atmost_info_list:
+            print(indent() + '_obj.addAtMostConstraint(SourcePredicatedTarget( \\')
+            write_select_constraint(atmost_info)
+
+    if exactly_info_list := target_rules['exactly'].get(node._nodeview.path()):
+        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        # _obj.addExactlyConstraint(SourcePredicatedTarget( \
+        #     source="path/to/select/root/source/context", \
+        #     target={ "path/to/some/target/context":None, \
+        #              "path/to/terminal/target":"value" }))
+        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        for exactly_info in exactly_info_list:
+            print(indent() + '_obj.addExactlyConstraint(SourcePredicatedTarget( \\')
+            write_select_constraint(exactly_info)
+
+    if atleast_info_list := target_rules['atleast'].get(node._nodeview.path()):
+        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        # _obj.addAtLeastConstraint(SourcePredicatedTarget( \
+        #     source="path/to/select/root/source/context", \
+        #     target={ "path/to/some/target/context":None, \
+        #              "path/to/terminal/target":"value" }))
+        # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+        for atleast_info in atleast_info_list:
+            print(indent() + '_obj.addAtLeastConstraint(SourcePredicatedTarget( \\')
+            write_select_constraint(atleast_info)
+
     print(indent() + 'self._definition = _obj')
     print(indent() + 'return self._definition')
     indent_level -= 1
@@ -403,6 +467,11 @@ class exists_info:
 @dataclass
 class unique_info:
     targets: list
+
+@dataclass
+class select_info:
+    source: str
+    targets: dict
 
 def first_no_backtrack_index(path):
     for index, char in enumerate(path):
@@ -502,8 +571,8 @@ def convert_unique_and_store(sch_context, sch_targets, node, uniques):
     for sch_target in sch_targets:
 
         # unique paths should not reference parent context so error if needed
-        assert not sch_target.startswith('../'), \
-            'ChildUniqueness path "' + sch_target + '" references parent context'
+        assert not sch_target.startswith('../'), (
+            'ChildUniqueness path "' + sch_target + '" references parent context')
 
         # context must map to class so fix paths if class will not be created
         if is_val(node) and node.parent() and is_param(node.parent()):
@@ -527,8 +596,40 @@ def convert_unique_and_store(sch_context, sch_targets, node, uniques):
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+def convert_select_and_store(sch_context, sch_targets, selects):
+
+    # walk over target list and change any absolute paths into relative paths
+    for sch_target in list(sch_targets.keys()):
+        if sch_target.startswith('/'):
+            sch_target_rel = get_relative_path(sch_context, sch_target)
+            sch_targets[sch_target_rel] = sch_targets.pop(sch_target)
+
+    # use top level of targets to determine database context and source paths
+    most_backtracks = get_most_backtracks(sch_targets)
+    slash_end_index = nth_slash_from_end_index(sch_context, most_backtracks)
+    db_context = sch_context[:slash_end_index]
+    db_source  = sch_context[slash_end_index+1:]
+
+    db_targets = {}
+    for sch_target in sch_targets:
+
+        # build database target path out of schema target and database source
+        db_target = get_db_target(most_backtracks, sch_target, db_source)
+
+        # assign paths must be to terminal nodes so add value level if needed
+        if any(item is not None for item in sch_targets[sch_target]):
+            if need_val_level(db_target): db_target += '/value'
+
+        db_targets[db_target] = sch_targets[sch_target]
+
+    selects[db_context].append(select_info(db_source, db_targets))
+
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
 def gather_target_rules(node, target_rules = defaultdict(lambda: defaultdict(list))):
+
     for child in node:
+
         if is_existsin(child):
             sch_context = node._nodeview.path()
             sch_targets = [str(val) for val in child.child_by_name('value')]
@@ -536,12 +637,32 @@ def gather_target_rules(node, target_rules = defaultdict(lambda: defaultdict(lis
             sch_refs    = [str(val) for val in child.child_by_name('EXTRAREF')]
             exists = target_rules['exists']
             convert_exists_and_store(sch_context, sch_targets, sch_extras, sch_refs, exists)
+
         elif is_uniqueness(child):
             sch_context = node._nodeview.path()
             sch_targets = [str(val) for val in child.child_by_name('value')]
             uniques = target_rules['uniques']
             convert_unique_and_store(sch_context, sch_targets, node, uniques)
+
+        elif is_atmostone(child) or is_exactlyone(child) or is_atleastone(child):
+            sch_context = node._nodeview.path()
+            sch_targets = defaultdict(list)
+            for rule_child in child:
+                if rule_child.isDecorative(): continue
+                if len(rule_child) == 0:
+                    rule_path = str(rule_child)
+                    rule_val  = None
+                else:
+                    rule_path = rule_child.name()
+                    rule_val  = str(rule_child)
+                sch_targets[rule_path].append(rule_val)
+            if is_atmostone(child):    selects = target_rules['atmost']
+            elif is_exactlyone(child): selects = target_rules['exactly']
+            elif is_atleastone(child): selects = target_rules['atleast']
+            convert_select_and_store(sch_context, sch_targets, selects)
+
         if not is_dec_or_rule(child): gather_target_rules(child, target_rules)
+
     return target_rules
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
