@@ -919,6 +919,10 @@ input.son:24.9-36.0: obj_with_fail_defaults abc is not one of the required exist
         definition.addAtMostConstraint(SourcePredicatedTarget(target={"x":None, "y":[None]}))
         definition.addAtMostConstraint(SourcePredicatedTarget(target={"x/id":['foo'],"y/id":'bar'}))
         definition.addAtMostConstraint(SourcePredicatedTarget(source="x/id", target={"z/id":'foo',"y/id":['bar']}))
+
+        # x.id value cannot be 'illegal' or 'invalid', i.e., ChildAtMostOne=[ "id" "id"=illegal "id"=invalid ]
+        x.addAtMostConstraint(SourcePredicatedTarget(target={"id":[None, "illegal", "invalid"]}))
+
         def atmost_component():
             inputcontents = '''
             x { }
@@ -971,6 +975,26 @@ input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bAr] - at most 
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
         atmost_value()
+
+        def atmost_exclusion():
+            inputcontents = '''
+            x           { }
+            x (illegal) { }
+            x (allowed) { }
+            x (invalid) { }
+            '''
+            interpreter = Interpreter(Syntax.SON, path="input.son", data=inputcontents)
+
+            self.assertTrue(interpreter)
+
+            db = definition.deserialize(interpreter.root(), interpreter)
+            self.assertTrue(interpreter.deserializeDiagnostics())
+            expectedDiagnostics = '''input.son:3.13: x has more than 1 of: [id=illegal, id] - at most 1 must occur!
+input.son:5.13: x has more than 1 of: [id=invalid, id] - at most 1 must occur!
+'''
+            self.maxDiff = None
+            self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
+        atmost_exclusion()
 
     def test_database_AtLeastConstraint(self):
         definition = InputObject()

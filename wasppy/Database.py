@@ -802,7 +802,7 @@ class SourcePredicatedTarget:
                             target_match = True
                         if target_match:
                             all_targets[target+"="+str(s.storedResult())] = s
-                    elif none_predicate:
+                    if none_predicate:
                         all_targets[target] = s
         return all_targets
 
