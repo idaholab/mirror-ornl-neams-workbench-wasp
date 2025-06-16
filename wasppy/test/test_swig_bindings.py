@@ -989,8 +989,8 @@ input.son:2.13-4.0: document has more than 1 of: [z/id=foo, y/id=bAr] - at most 
 
             db = definition.deserialize(interpreter.root(), interpreter)
             self.assertTrue(interpreter.deserializeDiagnostics())
-            expectedDiagnostics = '''input.son:3.13: x has more than 1 of: [id=illegal, id] - at most 1 must occur!
-input.son:5.13: x has more than 1 of: [id=invalid, id] - at most 1 must occur!
+            expectedDiagnostics = '''input.son:3.13: x has more than 1 of: [id, id=illegal] - at most 1 must occur!
+input.son:5.13: x has more than 1 of: [id, id=invalid] - at most 1 must occur!
 '''
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))

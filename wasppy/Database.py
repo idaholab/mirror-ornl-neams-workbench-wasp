@@ -632,13 +632,7 @@ class InputObject:
             else:
                 interpreter.createErrorDiagnostic(c, "unknown key!")
 
-        # Check unspecified defaulted parameters
-        if self._defaults is not None:
-            for key, value in self._defaults.items():
-                # If not in the user data it was not specified
-                # Force the default value into the user data
-                if key not in thisResult.userData:
-                    thisResult.userData[key] = DeserializedResult.fromDefault(node, interpreter, value)
+        # Set parameters values from user data
         try:
             if self.action():
                 self.action()(thisResult)
@@ -647,6 +641,15 @@ class InputObject:
 
         # Conduct set-level diagnostic checks
         self._conductAvailableChecks(thisResult)
+
+        # Set unspecified defaulted parameters
+        if self._defaults is not None:
+            for key, value in self._defaults.items():
+                # If not in the user data it was not specified
+                # Force the default value into the user data
+                if key not in thisResult.userData:
+                    thisResult.userData[key] = DeserializedResult.fromDefault(node, interpreter, value)
+
         return thisResult
 
     def _getattr(self, name:str, childKey):
@@ -792,6 +795,8 @@ class SourcePredicatedTarget:
                 pred_list = True if isinstance(predicates, list) else False
                 # Reserved term of None indicates any node
                 none_predicate = None in predicates if pred_list else predicates is None
+                if (pred_list and None in predicates) or (not pred_list and predicates is None):
+                    all_targets[target] = None
                 for s in selected:
                     sr = s.storedResult()
                     if sr is not None:
@@ -802,8 +807,6 @@ class SourcePredicatedTarget:
                             target_match = True
                         if target_match:
                             all_targets[target+"="+str(s.storedResult())] = s
-                    if none_predicate:
-                        all_targets[target] = s
         return all_targets
 
     def targets_predicated(self):
