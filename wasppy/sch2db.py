@@ -279,11 +279,19 @@ def write_createfrom_method(node):
             # if dr["id"] is not None: result._id = dr["id"]
             # or
             # if dr["value"] is not None: result._value = dr["value"]
+            # or
+            # if len(dr["value"]) > 0: result.value = [it.storedResult() for it in dr["value"]]
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-            print(indent() + 'if dr["' + child.name() + '"] is not None:')
-            indent_level += 1
-            print(indent() + 'result.' + child.name() + ' = dr["' + child.name() + '"]')
-            indent_level -= 1
+            if is_param_val(child) and not is_single(child):
+                print(indent() + 'if len(dr["value"]) > 0:')
+                indent_level += 1
+                print(indent() + 'result.value = [it.storedResult() for it in dr["value"]]')
+                indent_level -= 1
+            else:
+                print(indent() + 'if dr["' + child.name() + '"] is not None:')
+                indent_level += 1
+                print(indent() + 'result.' + child.name() + ' = dr["' + child.name() + '"]')
+                indent_level -= 1
 
         elif is_param(child):
             # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
