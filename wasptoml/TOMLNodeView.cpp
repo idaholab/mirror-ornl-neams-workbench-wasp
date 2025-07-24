@@ -50,24 +50,19 @@ bool TOMLNodeView::is_leaf() const
     return view.is_leaf();
 }
 
+bool TOMLNodeView::is_named(const char * name, bool case_insensitive) const
+{
+    return wasp::is_named(*this, name, case_insensitive);
+}
+
+bool TOMLNodeView::name_starts_with(const char * name, bool case_insensitive) const
+{
+    return m_pool->is_decorative(m_node_index);
+}
+
 bool TOMLNodeView::is_decorative() const
 {
-    auto t = type();
-    switch (t)
-    {
-        case wasp::ASSIGN:
-        case wasp::COMMENT:
-        case wasp::WASP_COMMA:
-        case wasp::SEPARATOR: // .
-        case wasp::LBRACKET:  // [
-        case wasp::RBRACKET:  // ]
-        case wasp::LBRACE:  // {
-        case wasp::RBRACE:  // }
-        case wasp::DLBRACKET:  // [[]
-        case wasp::DRBRACKET:  // ]]
-            return true;
-    }
-    return false;
+    return m_pool->is_decorative(m_node_index);
 }
 
 bool TOMLNodeView::is_declarator() const

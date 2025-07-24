@@ -62,26 +62,7 @@ bool HITNodeView::name_starts_with(const char * name, bool case_insensitive) con
 
 bool HITNodeView::is_decorative() const
 {
-    auto t = type();
-    switch (t)
-    {
-        case wasp::DECL:
-        case wasp::TERM:
-        case wasp::ASSIGN:
-        case wasp::OVERRIDE_ASSIGN:
-        case wasp::COMMENT:
-        case wasp::IDENTIFIER:
-        case wasp::OBJECT_TERM:
-        case wasp::DOT_SLASH:        // sub block component '[./subblock]'
-        case wasp::SEMICOLON:        // ;
-        case wasp::COLON:
-        case wasp::QUOTE:     // delimits arrays, e.g., ' 1 2 3 '
-        case wasp::LBRACKET:  // [
-        case wasp::RBRACKET:  // ]
-        case wasp::BLANK_LINE:
-            return true;
-    }
-    return false;
+    return m_pool->is_decorative(m_node_index);
 }
 
 bool HITNodeView::is_declarator() const

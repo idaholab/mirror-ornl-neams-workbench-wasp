@@ -100,6 +100,19 @@ class WASP_PUBLIC TOMLNodeView
     bool is_leaf() const;
 
     /**
+     * @brief convenience method to determine if the node has the given name
+     * @param name the name to use in comparison to the node's name
+     * @param case_insensitive [false] ignore case during comparison
+     */
+    bool is_named(const char * name, bool case_insensitive=false) const;
+    /**
+     * @brief convenience method to determine if the node has the given name prefix
+     * @param name the name to use in prefix comparison to the node's name
+     * @param case_insensitive [false] ignore case during comparison
+     */
+    bool name_starts_with(const char * name, bool case_insensitive=false) const;
+
+    /**
      * @brief is_declarator determine if this node represents a declarator
      * @return true, iff the node is a declarator
      */

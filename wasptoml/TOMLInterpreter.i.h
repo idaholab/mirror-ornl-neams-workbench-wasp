@@ -9,6 +9,19 @@ TOMLInterpreter<S>::TOMLInterpreter(std::ostream& err) : Interpreter<S>(err)
     , m_object(nullptr)
     , mHasFile(false)
 {
+    this->m_decorative_node_types = {
+        wasp::DECL,
+        wasp::ASSIGN,
+        wasp::COMMENT,
+        wasp::WASP_COMMA,
+        wasp::SEPARATOR,// .
+        wasp::LBRACKET, // [
+        wasp::RBRACKET, // ]
+        wasp::LBRACE, // {
+        wasp::RBRACE, // }
+        wasp::DLBRACKET, // [[]
+        wasp::DRBRACKET // ]]
+        };
 }
 template<class S>
 TOMLInterpreter<S>::~TOMLInterpreter()
