@@ -265,13 +265,51 @@ class WASP_PUBLIC DataObject
     insert(const std::pair<std::string, Value>& v)
     {
         return m_data.insert(v);
-    }
+    }   
 
     bool
     format_json(std::ostream& out, int indent_level = 2, int level = 0) const;
     bool pack_json(std::ostream& out) const;
 
     void merge(const DataObject& rhs);
+
+    // convenience methods 
+    bool has_object(const std::string& name) const
+    {
+      return contains(name) && find(name)->second.is_object();
+    }
+    bool has_array(const std::string& name) const
+    {
+      return contains(name) && find(name)->second.is_array();
+    }
+    bool has_double(const std::string& name) const
+    {
+      return contains(name) && find(name)->second.is_double();
+    }
+    bool has_int(const std::string& name) const
+    {
+      return contains(name) && find(name)->second.is_int();
+    }
+    bool has_bool(const std::string& name) const
+    {
+      return contains(name) && find(name)->second.is_bool();
+    }
+    bool has_size_t(const std::string& name) const
+    {
+      return contains(name) && find(name)->second.is_size_t();
+    }
+    bool has_number(const std::string& name) const
+    {
+      return contains(name) && find(name)->second.is_number();
+    }
+    bool has_string(const std::string& name) const
+    {
+      return contains(name) && find(name)->second.is_string();
+    }
+    bool has_primitive(const std::string& name) const
+    {
+      return contains(name) && find(name)->second.is_primitive();
+    }
 };
 
 template<class Interp>
