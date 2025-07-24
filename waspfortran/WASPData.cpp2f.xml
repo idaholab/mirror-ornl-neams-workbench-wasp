@@ -1,0 +1,104 @@
+
+<generate name="WASPData">
+    <include_relative name="waspcore/Object.h"/>
+    <using_namespace name="wasp"/>
+    <class name="DataObject" >
+        <method name="size" return_type="int"/>
+        <method name="empty" return_type="bool"/>
+        <method name="contains" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="has_object" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="has_array" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="has_double" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="has_int" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="has_bool" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="has_size_t" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="has_number" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="has_string" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="has_primitive" return_type="bool">
+            <param name="name" type="char*"/>
+        </method>
+        <method name="get_object" return_type="DataObject*" cname="operator[](name).to_object">
+            <param name="name" pass="no" type="char*" />
+        </method>
+        <method name="get_array" return_type="DataArray*" cname="operator[](name).to_array">
+            <param name="name" pass="no" type="char*" />
+        </method>
+        <method name="to_double" return_type="double" cname="operator[](name).to_double">
+            <param name="name" pass="no" type="char*" />
+        </method>
+        <method name="to_int" return_type="double" cname="operator[](name).to_int">
+            <param name="name" pass="no" type="char*" />
+        </method>
+        <method name="to_bool" return_type="bool" cname="operator[](name).to_bool">
+            <param name="name" pass="no" type="char*" />
+        </method>
+        <method name="get_string" return_type="char*" cname="operator[](name).to_string">
+            <param name="name" pass="no" type="char*" />
+        </method>
+    </class>
+    <class name="DataArray">
+        <method name="size" return_type="int"/>
+        <method name="empty" return_type="bool"/>
+        <method name="is_object" return_type="bool" cname="operator[](*index).is_object">
+            <param name="index" pass="no" type="int" offset="-1"/>
+        </method>
+        <method name="is_array" return_type="bool" cname="operator[](*index).is_array">
+            <param name="index" pass="no" type="int" offset="-1"/>
+        </method>
+        <method name="is_string" return_type="bool" cname="operator[](*index).is_string">
+            <param name="index" pass="no" type="int" offset="-1"/>
+        </method>
+        <method name="is_number" return_type="bool" cname="operator[](*index).is_number">
+            <param name="index" pass="no" type="int" offset="-1"/>
+        </method>
+        <method name="is_int" return_type="bool" cname="operator[](*index).is_int">
+            <param name="index" pass="no" type="int" offset="-1"/>
+        </method>
+        <method name="is_double" return_type="bool" cname="operator[](*index).is_double">
+            <param name="index" pass="no" type="int" offset="-1"/>
+        </method>
+        <method name="is_bool" return_type="bool" cname="operator[](*index).is_bool">
+            <param name="index" pass="no" type="int" offset="-1"/>
+        </method>
+        <method name="is_primitive" return_type="bool" cname="operator[](*index).is_primitive">
+            <param name="index" pass="no" type="int" offset="-1"/>
+        </method>
+
+        <method name="get_object" return_type="DataObject*" cname="operator[](*index).to_object">
+            <param name="index" pass="no" type="int" offset="-1" />
+        </method>
+        <method name="get_array" return_type="DataArray*" cname="operator[](*index).to_array">
+            <param name="index" pass="no" type="int" offset="-1" />
+        </method>
+        <method name="to_double" return_type="double" cname="operator[](*index).to_double">
+            <param name="index" pass="no" type="int" offset="-1" />
+        </method>
+        <method name="to_int" return_type="double" cname="operator[](*index).to_int">
+            <param name="index" pass="no" type="int" offset="-1" />
+        </method>
+        <method name="to_bool" return_type="bool" cname="operator[](*index).to_bool">
+            <param name="index" pass="no" type="int" offset="-1" />
+        </method>
+        <method name="get_string" return_type="char*" cname="operator[](*index).to_string">
+            <param name="index" pass="no" type="int" offset="-1" />
+        </method>
+    </class>
+</generate>
