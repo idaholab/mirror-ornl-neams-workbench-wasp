@@ -1,7 +1,7 @@
 # WASP Fortran Interfaces (WASPFortran)
 
 WASPFortran provides a Fortran interface for utilizing WASP's parsing and validation functionality. The primary design
-consideration is to enable access to data represented in the HIT format.
+consideration is to enable access to data represented in the HIT or TOML format.
 
 ## Introduction
 The WASPFortran package uses ISO_C_BINDINGS to provide derived types for ease of integration. However, because of C++ memory

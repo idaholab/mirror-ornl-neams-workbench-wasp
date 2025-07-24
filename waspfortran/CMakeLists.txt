@@ -26,6 +26,8 @@ SET(SOURCES
   DiagnosticVectorInterface.cpp
   HITInterpreterInterface.cpp
   HITNodeViewInterface.cpp
+  TOMLInterpreterInterface.cpp
+  TOMLNodeViewInterface.cpp
   UtilsInterface.cpp
 )
 
@@ -61,6 +63,10 @@ SET(FSOURCE
   HITInterpreter_M.f90
   HITNodeView_I.f90
   HITNodeView_M.f90
+  TOMLInterpreter_I.f90
+  TOMLInterpreter_M.f90
+  TOMLNodeView_I.f90
+  TOMLNodeView_M.f90
   Utils_I.f90
   Utils_M.f90
 )
