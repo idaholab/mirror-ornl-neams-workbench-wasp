@@ -936,6 +936,8 @@ namespace mcnpi
             }
             else if (name == "lib")
             {
+                // trim '.' from .abc
+                data = data.substr(1);
                 wasp_check(data.size() < 4);
                 std::strcpy(z.abx, data.data());
             }
