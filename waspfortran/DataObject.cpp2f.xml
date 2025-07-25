@@ -1,5 +1,5 @@
 
-<generate name="WASPData">
+<generate name="DataObject">
     <include_relative name="waspcore/Object.h"/>
     <using_namespace name="wasp"/>
     <class name="DataObject" >
@@ -44,7 +44,7 @@
         <method name="to_double" return_type="double" cname="operator[](name).to_double">
             <param name="name" pass="no" type="char*" />
         </method>
-        <method name="to_int" return_type="double" cname="operator[](name).to_int">
+        <method name="to_int" return_type="int" cname="operator[](name).to_int">
             <param name="name" pass="no" type="char*" />
         </method>
         <method name="to_bool" return_type="bool" cname="operator[](name).to_bool">
@@ -91,7 +91,7 @@
         <method name="to_double" return_type="double" cname="operator[](*index).to_double">
             <param name="index" pass="no" type="int" offset="-1" />
         </method>
-        <method name="to_int" return_type="double" cname="operator[](*index).to_int">
+        <method name="to_int" return_type="int" cname="operator[](*index).to_int">
             <param name="index" pass="no" type="int" offset="-1" />
         </method>
         <method name="to_bool" return_type="bool" cname="operator[](*index).to_bool">

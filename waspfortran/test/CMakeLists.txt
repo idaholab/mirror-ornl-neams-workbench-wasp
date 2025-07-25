@@ -5,6 +5,9 @@ tribits_add_executable_and_test(tstHITInterpreter
 tribits_add_executable_and_test(tstTOMLInterpreter
                        SOURCES tstTOMLInterpreter.f90
                        LINKER_LANGUAGE Fortran)
+tribits_add_executable_and_test(tstObject
+                       SOURCES tstObject.f90
+                       LINKER_LANGUAGE Fortran)
 tribits_add_executable_and_test(tstExampleProgram
                        SOURCES tstExampleProgram.f90
                        LINKER_LANGUAGE Fortran)

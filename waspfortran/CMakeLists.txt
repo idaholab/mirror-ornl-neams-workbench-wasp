@@ -28,7 +28,7 @@ SET(SOURCES
   HITNodeViewInterface.cpp
   TOMLInterpreterInterface.cpp
   TOMLNodeViewInterface.cpp
-  WASPDataInterface.cpp
+  DataObjectInterface.cpp
   UtilsInterface.cpp
 )
 
@@ -68,8 +68,8 @@ SET(FSOURCE
   TOMLInterpreter_M.f90
   TOMLNodeView_I.f90
   TOMLNodeView_M.f90
-  WASPData_I.f90
-  WASPData_M.f90
+  DataObject_I.f90
+  DataObject_M.f90
   Utils_I.f90
   Utils_M.f90
 )
