@@ -12,10 +12,15 @@ EDDInterpreter<S>::EDDInterpreter()
     , mHasFile(false)
 {
     definition();  // create empty definition needed by interpreter
-    this->m_decorative_node_types = {wasp::COMMENT,
-                               wasp::WASP_COMMA,
-                               wasp::DIVIDE,
-                               wasp::TERM};
+    this->m_decorative_node_types = {
+        wasp::ASSIGN,
+        wasp::COMMENT,
+        wasp::RBRACKET,  // [
+        wasp::LBRACKET,  // ]
+        wasp::WASP_COMMA,
+        wasp::DIVIDE,  // forward slash '/'
+        wasp::TERM,
+        wasp::BLANK_LINE};
 }
 template<class S>
 EDDInterpreter<S>::EDDInterpreter(std::ostream& err)
@@ -28,10 +33,15 @@ EDDInterpreter<S>::EDDInterpreter(std::ostream& err)
     , mHasFile(false)
 {
     definition();  // create empty definition needed by interpreter
-    this->m_decorative_node_types = {wasp::COMMENT,
-                               wasp::WASP_COMMA,
-                               wasp::DIVIDE,
-                               wasp::TERM};
+    this->m_decorative_node_types = {
+        wasp::ASSIGN,
+        wasp::COMMENT,
+        wasp::RBRACKET,  // [
+        wasp::LBRACKET,  // ]
+        wasp::WASP_COMMA,
+        wasp::DIVIDE,  // forward slash '/'
+        wasp::TERM,
+        wasp::BLANK_LINE};
 }
 template<class S>
 EDDInterpreter<S>::~EDDInterpreter()

@@ -83,7 +83,20 @@ bool EDDINodeView::name_starts_with(const char * name, bool case_insensitive) co
 
 bool EDDINodeView::is_decorative() const
 {
-    return m_pool->is_decorative(m_node_index);
+    switch (type())
+    {
+        case wasp::DECL:
+        case wasp::ASSIGN:
+        case wasp::COMMENT:
+        case wasp::RBRACKET:  // [
+        case wasp::LBRACKET:  // ]
+        case wasp::WASP_COMMA:
+        case wasp::DIVIDE:  // forward slash '/'
+        case wasp::TERM:
+        case wasp::BLANK_LINE:
+            return true;
+    }    
+    return false;
 }
 bool EDDINodeView::is_declarator() const
 {
