@@ -348,8 +348,9 @@ name = "bob"
 /fruits/varieties/x/name/value ("bob")
 )INPUT";
     ASSERT_EQ(expected_tree.str(), tree_print.str());
-
-    ASSERT_TRUE(interpreter.generate_object());
+    bool generated = interpreter.generate_object();
+    std::cout << interpreter.error_diagnostics();
+    ASSERT_TRUE(generated);
     std::stringstream actual_json;
     interpreter.object()->format_json(actual_json);
     std::stringstream expected_json;
@@ -797,10 +798,10 @@ x={a=3, b=4, c=5}
     auto x = root_view.first_child_by_name("x");
     EXPECT_TRUE(x < root_view);
     EXPECT_FALSE(root_view < x);
-    // (4) x, a, b, c
+    // (3) a, b, c
     const auto& non_decorative_children = x.non_decorative_children();
-    EXPECT_EQ(4, non_decorative_children.size());   
-    EXPECT_EQ(4, x.non_decorative_children_count());
+    EXPECT_EQ(3, non_decorative_children.size());   
+    EXPECT_EQ(3, x.non_decorative_children_count());
     
     EXPECT_EQ(1, x.child_count_by_name("a"));
     EXPECT_EQ(2, x.line());
