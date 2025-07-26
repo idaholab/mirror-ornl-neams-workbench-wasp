@@ -424,6 +424,19 @@ class Interpreter(object):
     def deserializeDiagnostics(self):
         return self._deserialize_diagnostics
 
+    def find(self, line, column) -> "WaspNode":
+        '''Obtain the node at the given line and column'''
+        schema_node = None
+        if self._schema_interpreter:
+            schema_node = self._schema_interpreter.root()
+        nodeView = self._interpreter.find(line, column)
+        if (nodeView.is_null()): return None
+
+        spec_node = WaspNode(self._registered_nodeviews[self._syntax](
+                        nodeView.node_index(),self._interpreter),
+                schema_node)
+        return spec_node
+
     def root(self) -> "WaspNode":
         '''Returns the document root node.'''
         schema_node = None

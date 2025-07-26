@@ -325,6 +325,10 @@ class TestSwigInterface(unittest.TestCase):
 
         doc = Interpreter(Syntax.SON,path=mainfile.name)
 
+        # Test finding a node given line and column
+        node = doc.find(3,7) # |MeltTemp : 1121.2
+        self.assertEqual("MeltTemp : 1121.2", node.parent().data())
+
         temps = []
         salt = []
         for it in doc: #either salts or queries
