@@ -302,7 +302,7 @@ class InterpreterDiagnostic(object):
         return self._end_line
     def start_column(self):
         return self._start_column 
-    def end_line(self):
+    def end_column(self):
         return self._end_column
     
     def __str__(self):    
