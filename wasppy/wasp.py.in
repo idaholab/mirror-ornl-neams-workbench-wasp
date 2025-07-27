@@ -296,6 +296,8 @@ class InterpreterDiagnostic(object):
 
     def source(self):
         return self._source_name
+    def message(self):
+        return self._message
     def start_line(self):
         return self._start_line 
     def end_line(self):
