@@ -85,6 +85,9 @@ class WaspNode():
         self._schemanode:"NodeView|None" = schemanodeview
         self._nodeview:NodeView = nodeview
 
+    def __bool__(self):
+        return self._nodeview is not None and not self._nodeview.is_null()
+
     def source(self):
         '''Obtain the source of this node. This is either a stream name or a file path.'''
         if self._nodeview:
