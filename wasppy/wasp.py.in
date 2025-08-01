@@ -93,7 +93,9 @@ class WaspNode():
         if self._nodeview:
             return str(self._nodeview.node_pool().stream_name())
         return ""
-
+    def path(self) -> "str":
+        '''Returns the path (/root/parent/node) of the node.'''
+        return self._nodeview.path()
     def isDecorative(self):
         if self._nodeview:
             return self._nodeview.is_decorative()
