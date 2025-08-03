@@ -360,6 +360,36 @@ class InputObject:
             self._exactly = []
         self._exactly.append(exactly)
 
+    def getExistsConstraintTargetGivenSource(self, source_path:'str'):
+        '''Given the candidate source path (e.g., where an id is used), obtain the target paths (e.g., where the id is defined)
+           Returns list(str): list of ExistsConstraint target paths relative to this InputObject
+           Returns None: if no ExistsConstraint with given source is found
+
+        '''
+        # Get all node path parts, minus empty strings (can occur if '/' is prefix or suffix)
+        source_parts = list(filter(None, source_path.split("/")))
+        # capture current object's ExistsConstraint, if present
+        current_target = []
+        if self._exists: [current_target.extend(ec._target) for ec in self._exists if source_path in ec._source]
+        # For every part (child InputObject)
+        # if child with given name doesn't exist, return current list or None
+        # if child exists, search if the child contains ExistsContaint with given target
+        # - if constraint exists, capture absolute path to constaint source (path-to-current-object + source_path)
+        current_path = ""
+        current_object = self 
+        targets = current_target if len(current_target) > 0 else None
+        for child_name in source_parts:
+            # child isn't named in current object
+            if child_name not in current_object:
+                return targets # either None or what we found in parent objects
+            current_object = current_object[child_name]
+            current_target = []
+            current_path += child_name+"/"
+            relative_source_path = source_path.removeprefix(current_path)
+            if current_object._exists: [current_target.extend([relative_source_path+"/"+t  for t in ec._target]) for ec in current_object._exists if relative_source_path in ec._source]
+            if len(current_target) > 0: targets.extend(current_target)
+        return targets
+
     def addExistsConstraint(self, ec:'ExistsConstraint'):
         '''Add an ExistsConstraint to this object
 
@@ -708,12 +738,15 @@ class InputObject:
     def __getitem__(self, key):
         '''Obtain the named child input object.
 
-        Allows interaction with child input object constrains.
+        Allows interaction with child input object constraints.
         '''
-        if self._children is not None and key in self._children:
+        if key in self:
             return self._children[key]
         # return null object
         return None
+
+    def __contains__(self, key):
+        return self._children is not None and key in self._children
 
 class ExistsConstraint:
     '''Exists Constraint class provides ability to list data sources that must exist
