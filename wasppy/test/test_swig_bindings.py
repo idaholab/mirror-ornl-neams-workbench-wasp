@@ -833,6 +833,7 @@ queried at: 1100,-1200,None,1400
         definition.addUniqueConstraint(["obj_with_fail_defaults/param_fail_unque/value"])
 
         self.assertEqual(["ids/value"], definition.getExistsConstraintTargetGivenSource("obj_with_pass_defaults/param_pass_exist/value"))
+        self.assertEqual(["ref/value","ref_02/value","obj_with_pass_defaults/param_pass_exist/value","obj_with_fail_defaults/param_fail_exist/value"], definition.getExistsConstraintSourceGivenTarget("ids/value"))
 
         inputcontents = '''ids=[foo bar ted]
         ref=bart
