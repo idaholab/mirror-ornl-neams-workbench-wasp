@@ -374,7 +374,7 @@ class InputObject:
         # For every part (child InputObject)
         # if child with given name doesn't exist, return current list or None
         # if child exists, search if the child contains ExistsContaint with given target
-        # - if constraint exists, capture absolute path to constaint source (path-to-current-object + source_path)
+        # - if constraint exists, capture absolute path to constaint target (path-to-current-object + target_path)
         current_path = ""
         current_object = self 
         targets = current_target if len(current_target) > 0 else None
@@ -389,6 +389,36 @@ class InputObject:
             if current_object._exists: [current_target.extend([relative_source_path+"/"+t  for t in ec._target]) for ec in current_object._exists if relative_source_path in ec._source]
             if len(current_target) > 0: targets.extend(current_target)
         return targets
+    
+    def getExistsConstraintSourceGivenTarget(self, target_path:'str'):
+        '''Given the candidate target path (e.g., where an id is defined), obtain the source paths (e.g., where the id is used)
+           Returns list(str): list of ExistsConstraint source paths relative to this InputObject
+           Returns None: if no ExistsConstraint with given target is found
+
+        '''
+        # Get all node path parts, minus empty strings (can occur if '/' is prefix or suffix)
+        target_parts = list(filter(None, target_path.split("/")))
+        # capture current object's ExistsConstraint, if present
+        current_source = []
+        if self._exists: [current_source.extend(ec._source) for ec in self._exists if target_path in ec._target]
+        # For every part (child InputObject)
+        # if child with given name doesn't exist, return current list or None
+        # if child exists, search if the child contains ExistsContaint with given source
+        # - if constraint exists, capture absolute path to constaint source (path-to-current-object + source_path)
+        current_path = ""
+        current_object = self 
+        sources = current_source if len(current_source) > 0 else None
+        for child_name in target_parts:
+            # child isn't named in current object
+            if child_name not in current_object:
+                return sources # either None or what we found in parent objects
+            current_object = current_object[child_name]
+            current_source = []
+            current_path += child_name+"/"
+            relative_target_path = target_path.removeprefix(current_path)
+            if current_object._exists: [current_source.extend([relative_target_path+"/"+s  for s in ec._source]) for ec in current_object._exists if relative_target_path in ec._target]
+            if len(current_source) > 0: sources.extend(current_source)
+        return sources
 
     def addExistsConstraint(self, ec:'ExistsConstraint'):
         '''Add an ExistsConstraint to this object
