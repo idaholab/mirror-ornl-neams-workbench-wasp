@@ -1095,5 +1095,17 @@ input.son:2.17-4.0: document has 0 of: [x/id=bar, y/id=foo] - exactly 1 must occ
             self.maxDiff = None
             self.assertEqual(expectedDiagnostics,"".join(str(x)+"\n" for x in interpreter.deserializeDiagnostics()))
         exactly_sourced_component()
+
+    def test_node_set_data(self):
+        input = 'data = 1.24'
+
+        interpreter = Interpreter(Syntax.SON, data=input, path="myfile.inp")
+        self.assertTrue(interpreter)
+        self.assertEqual("data = 1.24", interpreter.root().data())
+        data_value_node = interpreter.root()['data']['value'][0]
+        self.assertTrue(data_value_node)
+        data_value_node.set_data("bob")
+        self.assertEqual("data = bob", interpreter.root()['data'][0].data())
+
 if __name__ == '__main__':
      unittest.main()

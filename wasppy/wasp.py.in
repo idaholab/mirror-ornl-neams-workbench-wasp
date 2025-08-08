@@ -93,17 +93,25 @@ class WaspNode():
         if self._nodeview:
             return str(self._nodeview.node_pool().stream_name())
         return ""
+
     def path(self) -> "str":
         '''Returns the path (/root/parent/node) of the node.'''
         return self._nodeview.path()
+
     def isDecorative(self):
         if self._nodeview:
             return self._nodeview.is_decorative()
         return False
 
+    def isLeaf(self):
+        return self._nodeview.is_leaf()
+
+
     def __repr__(self) -> "str":
         '''Returns the name of the node.'''
-        return self.name()
+        if self:
+            return self.name()
+        return ""
 
     def line(self) -> "int":
         '''Returns the line on which this node exists in the input'''
@@ -140,6 +148,16 @@ class WaspNode():
         '''
         return self._nodeview.data()
 
+    def set_data(self, str):
+        '''
+        Set the data (character buffer) for this node
+        This is only legal for leaf/terminal nodes 
+        '''
+        if self and self.isLeaf():
+            self._nodeview.set_data(str)
+        else: 
+            raise NotImplementedError("data cannot be set on non-terminal nodes!")
+        
     def name(self) -> "str":
         '''Returns the name of the node.'''
         return self._nodeview.name()
