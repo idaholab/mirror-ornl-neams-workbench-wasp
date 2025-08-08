@@ -183,7 +183,7 @@ class WASP_PUBLIC ServerImpl
      * @return - true if completed successfully - does not indicate parse fail
      */
     virtual bool parseDocumentForDiagnostics(
-                          wasp::DataArray  & diagnosticsList ) {return false;}
+                          wasp::DataArray  & diagnosticsList ) {return true;}
 
     /** update document text changes - may be overridden on derived servers
      ** base implementation replaces entire document text if not overridden
@@ -219,7 +219,7 @@ class WASP_PUBLIC ServerImpl
                           wasp::DataArray & completionItems  ,
                           bool      & is_incomplete    ,
                           int         line             ,
-                          int         character        ) {return false;}
+                          int         character        ) {return true;}
 
     /** gather definition locations - to be implemented on derived servers
      * @param definitionLocations - data array of locations objects to fill
@@ -230,7 +230,7 @@ class WASP_PUBLIC ServerImpl
     virtual bool gatherDocumentDefinitionLocations(
                           wasp::DataArray & definitionLocations ,
                           int         line                ,
-                          int         character           ) {return false;}
+                          int         character           ) {return true;}
 
     /** get hover display text - details are implemented on derived servers
      ** rather than being pure virtual like similar server specific methods
@@ -257,7 +257,7 @@ class WASP_PUBLIC ServerImpl
                           wasp::DataArray & referencesLocations ,
                           int         line                ,
                           int         character           ,
-                          bool        include_declaration ) {return false;}
+                          bool        include_declaration ) {return true;}
 
     /** gather formatting text edits - to be implemented on derived servers
      * @param formattingTextEdits - data array of text edit objects to fill
@@ -268,14 +268,14 @@ class WASP_PUBLIC ServerImpl
     virtual bool gatherDocumentFormattingTextEdits(
                           wasp::DataArray & formattingTextEdits ,
                           int         tab_size            ,
-                          bool        insert_spaces       ) {return false;}
+                          bool        insert_spaces       ) {return true;}
 
     /** gather document symbols - to be implemented on derived servers
      * @param documentSymbols - data array of symbols data objects to fill
      * @return - true if the gathering of symbols completed successfully
      */
     virtual bool gatherDocumentSymbols(
-                          wasp::DataArray & documentSymbols ) {return false;}
+                          wasp::DataArray & documentSymbols ) {return true;}
 
     /** gather extension responses - may be overridden on derived servers
      * @param extensionResponses - data array of custom responses to fill
@@ -293,14 +293,16 @@ class WASP_PUBLIC ServerImpl
     /** read from connection into object - to be implemented on derived servers
      * @param object - reference to object to be read into
      * @return - true if the read from the connection completed successfully
+     * Note: Override this method 
      */
-    virtual bool connectionRead( wasp::DataObject & object ) {return false;}
+    virtual bool connectionRead( wasp::DataObject & object ) {return true;}
 
     /** write object json to connection - to be implemented on derived servers
      * @param object - reference to object with contents to write to connection
      * @return - true if the write to the connection completed successfully
+     * Note: Override this method
      */
-    virtual bool connectionWrite( wasp::DataObject & object ) {return false;}
+    virtual bool connectionWrite( wasp::DataObject & object ) {return true;}
 
     /** enable full document sync capability for server */
     void enableFullSync()
