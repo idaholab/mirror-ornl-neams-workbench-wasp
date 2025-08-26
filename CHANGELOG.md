@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Support for LSP onHover array content
 - DataArray to_string support
 - Support for multi-line MCNP message blocks
+- Utility that generates Python database classes out of provided SON input schema
 
 ### Fixed
 - WASP build error when used as TPL caused by missing waspcore/wasp_bug.h include

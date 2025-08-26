@@ -1,6 +1,9 @@
 import unittest
 from wasp import *
 from Database import InputObject, storeFloat, storeInt, storeStr, ExistsConstraint, SourcePredicatedTarget
+from sch2db import write_database
+from io import StringIO
+from contextlib import redirect_stdout
 import math
 
 class LinearModel:
@@ -1106,6 +1109,16 @@ input.son:2.17-4.0: document has 0 of: [x/id=bar, y/id=foo] - exactly 1 must occ
         self.assertTrue(data_value_node)
         data_value_node.set_data("bob")
         self.assertEqual("data = bob", interpreter.root()['data'][0].data())
+
+    def test_sch2db(self):
+        self.assertTrue(schema := Interpreter(Syntax.SON, path="test/schema.sch"))
+        dbpy_captured = StringIO()
+        with redirect_stdout(dbpy_captured):
+            write_database(schema.root())
+        with open("test/db_expected.py") as dbpy_file:
+            dbpy_expected = dbpy_file.read()
+        self.maxDiff = None
+        self.assertEqual(dbpy_expected, dbpy_captured.getvalue())
 
 if __name__ == '__main__':
      unittest.main()
