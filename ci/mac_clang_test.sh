@@ -22,9 +22,7 @@ export CMAKE_BUILD_PARALLEL_LEVEL=8
 ctest --output-on-failure \
       -D ExperimentalStart \
       -D ExperimentalBuild \
-      -D ExperimentalSubmit \
-      -D ExperimentalTest \
-      -D ExperimentalSubmit
+      -D ExperimentalTest 
 
 # clean up prior config for the next bundle config
 rm -rf CMake*

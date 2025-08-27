@@ -12,7 +12,7 @@ eval "$(${PWD}/miniconda3/bin/conda shell.bash hook 2> /dev/null)"
 export CONDA_NUMBER_CHANNEL_NOTICES=0
 conda env create -f ../ci/env.yml
 conda activate wasp_ci
-conda install -c conda-forge valgrind
+conda install -y  conda-forge::valgrind -c conda-forge --override-channels
 
 cmake -DBUILDNAME="$(uname -s)-Analysis-Debug-${CI_COMMIT_REF_NAME}" \
       -DCMAKE_BUILD_TYPE=DEBUG \
@@ -30,6 +30,5 @@ export CMAKE_BUILD_PARALLEL_LEVEL=8
 ctest --output-on-failure \
       -D Experimental -j 8 \
       -D ExperimentalMemCheck \
-      -D ExperimentalCoverage \
-      -D ExperimentalSubmit
+      -D ExperimentalCoverage 
 

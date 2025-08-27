@@ -37,8 +37,7 @@ ctest -VV --output-on-failure ^
       --build-config RELEASE ^
       -D ExperimentalStart ^
       -D ExperimentalBuild ^
-      -D ExperimentalTest ^
-      -D ExperimentalSubmit
+      -D ExperimentalTest 
 
 REM This command will "repair" the wheel and overwrite the existing wheel.
 FOR /F "usebackq delims=" %%g IN (`WHERE /R %BLD_DIR%\wasppy\dist\ *.whl`) DO delvewheel repair -w %BLD_DIR%\wasppy\dist %%g
