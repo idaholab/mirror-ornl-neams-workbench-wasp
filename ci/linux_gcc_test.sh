@@ -17,7 +17,6 @@ eval "$(${PWD}/miniconda3/bin/conda shell.bash hook 2> /dev/null)"
 #export CONDA_NUMBER_CHANNEL_NOTICES=0
 conda env create -f ../ci/env.yml
 conda activate wasp_ci
-conda install -y  conda-forge::valgrind -c conda-forge --override-channels
 pip install auditwheel
 pip install patchelf
 
