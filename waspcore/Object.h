@@ -33,7 +33,7 @@ class WASP_PUBLIC Value
     };
 
   private:
-    size_t pid;
+    size_t pid=0;
     bool m_allocated;
     Type m_type;
     union DataUnion

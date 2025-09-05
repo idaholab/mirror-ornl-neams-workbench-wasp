@@ -1,27 +1,29 @@
-<generate name="Value">
-        <method name="size" return_type="int"/>
-        <method name="empty" return_type="bool"/>
-	<method name="is_null" return_type="bool"/>
-	<method name="is_object" return_type="bool"/>
-	<method name="is_array" return_type="bool"/>
-	<method name="is_double" return_type="bool"/>
-	<method name="is_int" return_type="bool"/>
-	<method name="is_bool" return_type="bool"/>
-	<method name="is_size_t" return_type="bool"/>
-	<method name="is_number" return_type="bool"/>
-	<method name="is_string" return_type="bool"/>
-	<method name="is_primitive" return_type="bool"/>
-	<method name="to_object" return_type="DataObject*"/>
-	<method name="to_array" return_type="DataArray*"/>
-	<method name="to_double" return_type="double"/>
-	<method name="to_int" return_type="int"/>
-	<method name="to_bool" return_type="bool"/>
-	<method name="to_string" return_type="char*"/>
-</generate>
 
 <generate name="DataObject">
     <include_relative name="waspcore/Object.h"/>
     <using_namespace name="wasp"/>
+
+    <class name="Value">
+    	<method name="size" return_type="int"/>
+    	<method name="empty" return_type="bool"/>
+    	<method name="is_null" return_type="bool"/>
+    	<method name="is_object" return_type="bool"/>
+    	<method name="is_array" return_type="bool"/>
+    	<method name="is_double" return_type="bool"/>
+    	<method name="is_int" return_type="bool"/>
+    	<method name="is_bool" return_type="bool"/>
+    	<method name="is_size_t" return_type="bool"/>
+    	<method name="is_number" return_type="bool"/>
+    	<method name="is_string" return_type="bool"/>
+    	<method name="is_primitive" return_type="bool"/>
+    	<method name="to_object" return_type="DataObject*"/>
+    	<method name="to_array" return_type="DataArray*"/>
+    	<method name="to_double" return_type="double"/>
+    	<method name="to_int" return_type="int"/>
+    	<method name="to_bool" return_type="bool"/>
+    	<method name="to_string" return_type="char*"/>
+	<method name="get_pid" return_type="int"/>
+    </class>
     <class name="DataObject" >
         <method name="size" return_type="int"/>
         <method name="empty" return_type="bool"/>
@@ -55,8 +57,8 @@
         <method name="has_primitive" return_type="bool">
             <param name="name" type="char*"/>
         </method>
-        <method name="get_value" return_type="Value*" cname="operator[](name)" ctype="&amp;">
-            <param name="name" pass="no" type="char*" />
+        <method name="get_value" return_type="Value*" cname="operator[]" ctype="&amp;">
+            <param name="name" type="char*" />
         </method>
         <method name="get_object" return_type="DataObject*" cname="operator[](name).to_object">
             <param name="name" pass="no" type="char*" />

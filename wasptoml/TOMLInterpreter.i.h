@@ -264,6 +264,7 @@ NodeView TOMLInterpreter<S>::get_node(const Value& v) const
         return NodeView();
     }
     // Create node view for given node index and this interpreter
-    return NodeView(m_object_node_indices[v.get_pid()], this);
+
+    return NodeView(m_object_node_indices[v.get_pid()], *const_cast<TOMLInterpreter*>(this));
 }
 #endif

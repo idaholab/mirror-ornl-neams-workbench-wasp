@@ -16,6 +16,10 @@
         <method name="root" ctype="root->operator=">
             <param name="root" pass="no" type="TOMLNodeView*"/>
         </method>
+	<method name="get_node" ctype="node->operator=">
+            <param name="datum" pass="yes" type="Value*" />
+            <param name="node" pass="no" type="TOMLNodeView*" />
+        </method>
         <method name="failed" return_type="bool"/>
         <method name="generate_object" return_type="bool"/>
         <method name="object" return_type="DataObject*"/>

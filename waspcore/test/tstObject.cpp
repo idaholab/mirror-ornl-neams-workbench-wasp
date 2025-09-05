@@ -142,6 +142,8 @@ TEST(Value, constructors)
         ASSERT_TRUE(v.is_number());
         ASSERT_EQ(1, v.to_int());
         ASSERT_EQ(1.0, v.to_double());
+	v.set_pid(std::size_t(1));
+	ASSERT_EQ(std::size_t(1),v.get_pid());
         ASSERT_EQ(Value::TYPE_INTEGER, v.type());
     }
     {

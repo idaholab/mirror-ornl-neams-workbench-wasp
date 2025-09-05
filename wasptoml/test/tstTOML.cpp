@@ -771,9 +771,7 @@ hosts = [
     ASSERT_EQ(expected_json.str(), actual_json.str());
 }
 
-
 TEST(TOMLInterpreter, inline_table)
-
 {
     std::stringstream input;
     input << R"INPUT(
@@ -810,3 +808,34 @@ x={a=3, b=4, c=5}
     EXPECT_EQ(17, x.last_column());
     EXPECT_TRUE(x.child_at(x.child_count()-1).is_terminator());
 }
+
+TEST(TOMLInterpreter, val2providence)
+{
+    std::stringstream input;
+    input << R"INPUT(
+title = "TOML Example"
+enabled = true
+answer = 42
+neg_int = -100
+big_int = 9223372036854775807
+small_float = -0.01
+exp_float = 5e+22
+)INPUT";
+    std::stringstream        error;
+    DefaultTOMLInterpreter interpreter(error);
+    ASSERT_TRUE(interpreter.parse(input));
+    TOMLNodeView  root_view = interpreter.root();
+    ASSERT_FALSE(root_view.is_null());
+    ASSERT_TRUE(interpreter.generate_object());
+    DataObject obj = *interpreter.object();
+    Value val = obj["answer"];
+    NodeView node = interpreter.get_node(val);
+    #
+    ASSERT_EQ(4,node.line());
+    ASSERT_EQ(10,node.column());
+    val = obj["exp_float"];
+    node = interpreter.get_node(val);
+    ASSERT_EQ(8,node.line());
+    ASSERT_EQ(13,node.column());
+}
+

@@ -9,9 +9,7 @@
 
 namespace wasp
 {
-Value::Value() : m_allocated(false), m_type(TYPE_NULL)
-{
-}
+Value::Value() : m_allocated(false), m_type(TYPE_NULL) {}
 Value::Value(const Value& orig)
 {
     this->copy_from(orig);
@@ -36,7 +34,7 @@ Value::Value(int v)
 Value::Value(size_t v)
 {
     m_data.m_size_t = v;
-    m_type       = TYPE_SIZE_T;
+    m_type          = TYPE_SIZE_T;
 }
 
 Value::Value(double v)
@@ -71,6 +69,7 @@ Value::Value(const wasp::DataObject& v)
 }
 void Value::copy_from(const Value& orig)
 {
+    pid         = orig.pid;
     m_allocated = orig.m_allocated;
     m_type      = orig.m_type;
     switch (m_type)
@@ -169,7 +168,7 @@ Value& Value::operator=(int v)
 Value& Value::operator=(size_t v)
 {
     nullify();
-    m_type       = TYPE_SIZE_T;
+    m_type          = TYPE_SIZE_T;
     m_data.m_size_t = v;
     return *this;
 }
@@ -322,11 +321,10 @@ size_t Value::to_size_t() const
         case TYPE_DOUBLE:
             return size_t(m_data.m_double);
 
-        case TYPE_STRING:
-        {
+        case TYPE_STRING: {
             wasp_ensure(m_allocated);
             wasp_ensure(m_data.m_string);
-            size_t d;
+            size_t            d;
             std::stringstream s(m_data.m_string);
             s >> d;
             return d;
@@ -438,13 +436,13 @@ std::string Value::to_string() const
             wasp_check(m_allocated);
             return m_data.m_string;
 
-        case TYPE_ARRAY:
-            {
-                std::stringstream str;
-                const auto& array = to_array();
-                if (!array->empty()) array->pack_json(str);
-                return str.str();
-            }
+        case TYPE_ARRAY: {
+            std::stringstream str;
+            const auto&       array = to_array();
+            if (!array->empty())
+                array->pack_json(str);
+            return str.str();
+        }
 
         case TYPE_OBJECT:
             std::stringstream str;
@@ -646,15 +644,9 @@ bool Value::pack_json(std::ostream& out) const
     }
     return out.good();
 }
-DataArray::DataArray()
-{
-}
-DataArray::~DataArray()
-{
-}
-DataArray::DataArray(const DataArray& orig) : m_data(orig.m_data)
-{
-}
+DataArray::DataArray() {}
+DataArray::~DataArray() {}
+DataArray::DataArray(const DataArray& orig) : m_data(orig.m_data) {}
 size_t DataArray::size() const
 {
     return m_data.size();
@@ -762,16 +754,10 @@ void DataArray::merge(const DataArray& rhs)
         ++index;
     }
 }
-DataObject::DataObject()
-{
-}
-DataObject::DataObject(const DataObject& orig) : m_data(orig.m_data)
-{
-}
+DataObject::DataObject() {}
+DataObject::DataObject(const DataObject& orig) : m_data(orig.m_data) {}
 
-DataObject::~DataObject()
-{
-}
+DataObject::~DataObject() {}
 size_t DataObject::size() const
 {
     return m_data.size();

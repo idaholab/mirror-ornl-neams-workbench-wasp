@@ -203,6 +203,20 @@ to_type<double>(double& result, const std::string& data, bool* ok)
     bool is_ok = wasp::detail::to_double_impl(result, data);
     if (ok) *ok = is_ok;
 }
+//    char* end;
+//    errno = 0;
+//    auto ldresult = std::strtold(data.c_str(), &end);
+//
+//    if (errno == ERANGE || ldresult > std::numeric_limits<double>::max()
+//        || ldresult < std::numeric_limits<double>::min()) {
+//        if (ok) *ok = false;
+//    } else if (end == data.c_str() || *end != '\0') {
+//        if (ok) *ok = false;
+//    } else {
+//        if (ok) *ok = true;
+//    }
+//    result = static_cast<double>(ldresult);
+//}
 
 template<typename T>
 static std::string to_string(T v, bool* ok = nullptr)
