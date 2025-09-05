@@ -183,41 +183,25 @@ to_type<std::string>(std::string& result, const std::string& data, bool* ok)
     if (ok)
         *ok = true;
 }
+
+namespace detail {
+  WASP_PUBLIC bool to_double_impl(double& result, const std::string& data);
+  WASP_PUBLIC bool to_int_impl(int& result, const std::string& data);
+}
+
 template<>
 inline WASP_PUBLIC void
 to_type<int>(int& result, const std::string& data, bool* ok)
 {
-    char* end;
-    errno = 0;
-    long lresult = std::strtol(data.c_str(), &end, 10);
-
-    if (errno == ERANGE || lresult > std::numeric_limits<int>::max()
-        || lresult < std::numeric_limits<int>::min()) {
-        if (ok) *ok = false;
-    } else if (end == data.c_str() || *end != '\0') {
-        if (ok) *ok = false;
-    } else {
-        if (ok) *ok = true;
-    }
-    result = static_cast<int>(lresult);
+    bool is_ok = wasp::detail::to_int_impl(result, data);
+    if (ok) *ok = is_ok;
 }
 template<>
 inline WASP_PUBLIC void
 to_type<double>(double& result, const std::string& data, bool* ok)
 {
-    char* end;
-    errno = 0;
-    auto ldresult = std::strtold(data.c_str(), &end);
-
-    if (errno == ERANGE || ldresult > std::numeric_limits<double>::max()
-        || ldresult < std::numeric_limits<double>::min()) {
-        if (ok) *ok = false;
-    } else if (end == data.c_str() || *end != '\0') {
-        if (ok) *ok = false;
-    } else {
-        if (ok) *ok = true;
-    }
-    result = static_cast<double>(ldresult);
+    bool is_ok = wasp::detail::to_double_impl(result, data);
+    if (ok) *ok = is_ok;
 }
 
 template<typename T>

@@ -4,6 +4,40 @@
 
 namespace wasp
 {
+namespace detail{
+bool to_double_impl(double& out, const std::string& s)
+{
+    const char* str = s.c_str();
+    char* end = nullptr;
+    errno = 0;
+
+    double val = std::strtod(str, &end);
+
+    // strtod skips leading whitespace by spec.
+    if (end == str) return false;         // no conversion
+    if (errno == ERANGE) return false;    // out of range
+
+    out = val;
+    return true;
+}
+bool to_int_impl(int& result, const std::string& s)
+{
+    const char* str = s.c_str();
+    char* end = nullptr;
+    errno = 0;
+
+    long val = std::strtol(str, &end, 10);  // base 10
+
+    if (end == str) return false;           // no conversion
+    if (errno == ERANGE) return false;      // out of range for long
+    if (val < std::numeric_limits<int>::min() ||
+        val > std::numeric_limits<int>::max())
+        return false;
+
+    result = static_cast<int>(val);
+    return true;
+}
+} // end of detail
 
 bool load_file(const std::string& path, std::stringstream& s)
 {
