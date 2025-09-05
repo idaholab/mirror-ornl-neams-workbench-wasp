@@ -11,7 +11,7 @@ program tomlinterpreter
     contains
 subroutine dumpDiagnostic(interp)
     implicit none
-    type(DefaultTOMLInterpreter) :: interp;
+    type(DefaultTOMLInterpreter) :: interp
     type(DiagnosticVector) :: diagnostics
     type(Diagnostic) :: diag
     integer(C_SIZE_T) :: index
@@ -32,7 +32,7 @@ subroutine testComplex()
     character(len=12) :: buffer
     integer :: i
 
-    call interp%initialize();
+    call interp%initialize()
 
     ! Ensure parsing was successful
     if( .not.interp%parseString("# Simple input with an x"//C_NEW_LINE// &

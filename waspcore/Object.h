@@ -33,6 +33,7 @@ class WASP_PUBLIC Value
     };
 
   private:
+    size_t pid;
     bool m_allocated;
     Type m_type;
     union DataUnion
@@ -135,6 +136,17 @@ class WASP_PUBLIC Value
      * @return size_t array element count, object member count, or 0
      */
     size_t size() const;
+
+    /**
+     * @brief set_id the identifier used to track this value at a higher level
+     * @param id the unique identifire assinged to this Value
+     */
+     void set_pid(const size_t id) { pid = id; };
+    /**
+     * @brief get_pid the return this Value's providence id
+     * @return pid the providence identifier for this value
+     */
+     const size_t get_pid() const { return pid; };
 
     bool
     format_json(std::ostream& out, int indent_level = 2, int level = 0) const;

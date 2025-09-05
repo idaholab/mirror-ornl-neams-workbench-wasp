@@ -99,6 +99,8 @@ bool TOMLInterpreter<S>::assign_value(Value& v, const NodeView& n)
         Super::error_diagnostic() << position(&Super::stream_name(), n.line(), n.column())
             << ": " << n.name() << " (" << n.data() << ") failed to convert!" << std::endl;
     }
+    //introduce the providence information
+    assignProvidence(v,n);
     return ok;
 }
 
@@ -246,5 +248,22 @@ bool TOMLInterpreter<S>::generate_object()
     m_object = new DataObject();
 
     return build_object(*m_object, Super::root());
+}
+
+template<class S>
+void TOMLInterpreter<S>::assignProvidence(Value& v, const NodeView& n)
+{
+    v.set_pid(m_object_node_indices.size());
+    m_object_node_indices.push_back(n.node_index());
+}
+
+template<class S>
+NodeView TOMLInterpreter<S>::get_node(const Value& v) const
+{
+    if(v.get_pid()+1 > m_object_node_indices.size()) {
+        return NodeView();
+    }
+    // Create node view for given node index and this interpreter
+    return NodeView(m_object_node_indices[v.get_pid()], this);
 }
 #endif

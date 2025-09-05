@@ -135,7 +135,20 @@ class WASP_PUBLIC TOMLInterpreter : public Interpreter<S>
      */
     bool generate_object();
     DataObject* object() const{return m_object;}
+
+    /**
+    * @brief get_node retrieve the NodeView corresponding with the given Value
+    * @param v the Value which will identify the returned NodeView
+    */
+    NodeView get_node(const Value& v) const;
 private:
+
+    /**
+    * @brief assignProvidence enables mapping a Value to the providence provided by NodeView
+    * @param v the Value that is having providence assigned
+    * @param n the NodeView from which the providence originates.
+    */
+    void assignProvidence(Value& v, const NodeView& n);
 
     bool build_object(DataObject& object, const NodeView& node);
     bool build_array(DataArray& array, const NodeView& node);
@@ -143,6 +156,8 @@ private:
     TOMLInterpreter* m_parent;
     DataObject* m_object;
     bool mHasFile;
+    size_t m_value_count;
+    std::vector<std::size_t> m_object_node_indices;
 };
 #include "wasptoml/TOMLInterpreter.i.h"
 typedef TOMLInterpreter<> DefaultTOMLInterpreter;
