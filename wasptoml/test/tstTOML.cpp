@@ -550,6 +550,7 @@ TEST(TOMLInterpreter, value_conversion_error)
 
 /*
 * Test mixed TOML constructs
+* Note, this includes the 'legal' trailing array comma
 */
 TEST(TOMLInterpreter, toml_mixed)
 
@@ -566,7 +567,7 @@ establishment=""
 
 [database]
 server = "192.168.1.1"
-ports = [ 8000, 8001, 8002 ]
+ports = [ 8000, 8001, 8002, ]
 connection_max = 5000
 enabled = true
 
@@ -632,6 +633,7 @@ hosts = [
 /database/ports/value (8001)
 /database/ports/, (,)
 /database/ports/value (8002)
+/database/ports/, (,)
 /database/ports/] (])
 /database/connection_max
 /database/connection_max/decl (connection_max)

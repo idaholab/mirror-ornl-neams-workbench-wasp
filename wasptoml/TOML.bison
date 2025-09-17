@@ -296,6 +296,13 @@ array :
             $array_members->push_back($3);
             $$ = $array_members;
     }
+    | lbracket array_members comma rbracket
+    {
+            $array_members->insert($array_members->begin(),$1);
+            $array_members->push_back($3);
+            $array_members->push_back($4);
+            $$ = $array_members;
+    }
 object : lbrace rbrace
     {
         $$ = new std::vector<size_t>();
