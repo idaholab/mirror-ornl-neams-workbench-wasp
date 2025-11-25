@@ -10,44 +10,45 @@
 #define TOMLNODEVIEWINTERFACE_H
 #include "wasptoml/TOMLNodeView.h"
 #include "waspcore/Iterator.h"
+#include "waspcore/decl.h"
 using namespace wasp;
 typedef wasp::Iterator<wasp::TOMLNodeView, wasp::FilePush> TOMLNodeIterator;
 #ifdef __cplusplus
 extern "C" {
 #endif
-bool TOMLNodeView_is_named(void * TOMLNodeView_ptr,char* name);
-bool TOMLNodeView_is_named_ignore_case(void * TOMLNodeView_ptr,char* name);
-bool TOMLNodeView_name_starts_with(void * TOMLNodeView_ptr,char* name);
-bool TOMLNodeView_name_starts_with_ignore_case(void * TOMLNodeView_ptr,char* name);
-void TOMLNodeView_name(void * TOMLNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
-void TOMLNodeView_data(void * TOMLNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
-void TOMLNodeView_begin(void * TOMLNodeView_ptr,TOMLNodeIterator* iterator);
-bool TOMLNodeView_is_decorative(void * TOMLNodeView_ptr);
-size_t TOMLNodeView_non_decorative_children_count(void * TOMLNodeView_ptr);
-bool TOMLNodeView_is_leaf(void * TOMLNodeView_ptr);
-bool TOMLNodeView_is_null(void * TOMLNodeView_ptr);
-size_t TOMLNodeView_child_count(void * TOMLNodeView_ptr);
-bool TOMLNodeView_has_parent(void * TOMLNodeView_ptr);
-void TOMLNodeView_parent(void * TOMLNodeView_ptr,TOMLNodeView* parent);
-void TOMLNodeView_child_at(void * TOMLNodeView_ptr,TOMLNodeView* child,size_t * child_index);
-size_t TOMLNodeView_line(void * TOMLNodeView_ptr);
-size_t TOMLNodeView_column(void * TOMLNodeView_ptr);
-size_t TOMLNodeView_last_line(void * TOMLNodeView_ptr);
-size_t TOMLNodeView_last_column(void * TOMLNodeView_ptr);
-int TOMLNodeView_to_int(void * TOMLNodeView_ptr);
-int TOMLNodeView_to_checked_int(void * TOMLNodeView_ptr,bool * ok);
-double TOMLNodeView_to_double(void * TOMLNodeView_ptr);
-double TOMLNodeView_to_checked_double(void * TOMLNodeView_ptr,bool * ok);
-bool TOMLNodeView_to_bool(void * TOMLNodeView_ptr);
-bool TOMLNodeView_to_checked_bool(void * TOMLNodeView_ptr,bool * ok);
-void TOMLNodeView_to_string(void * TOMLNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
-void* TOMLNodeView_initialize();
-void TOMLNodeView_destroy(void * TOMLNodeView_ptr);
-void TOMLNodeIterator_next(void * TOMLNodeIterator_ptr);
-void TOMLNodeIterator_get(void * TOMLNodeIterator_ptr,TOMLNodeView* node);
-bool TOMLNodeIterator_valid(void * TOMLNodeIterator_ptr);
-void* TOMLNodeIterator_initialize();
-void TOMLNodeIterator_destroy(void * TOMLNodeIterator_ptr);
+WASP_PUBLIC bool TOMLNodeView_is_named(void * TOMLNodeView_ptr,char* name);
+WASP_PUBLIC bool TOMLNodeView_is_named_ignore_case(void * TOMLNodeView_ptr,char* name);
+WASP_PUBLIC bool TOMLNodeView_name_starts_with(void * TOMLNodeView_ptr,char* name);
+WASP_PUBLIC bool TOMLNodeView_name_starts_with_ignore_case(void * TOMLNodeView_ptr,char* name);
+WASP_PUBLIC void TOMLNodeView_name(void * TOMLNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
+WASP_PUBLIC void TOMLNodeView_data(void * TOMLNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
+WASP_PUBLIC void TOMLNodeView_begin(void * TOMLNodeView_ptr,TOMLNodeIterator* iterator);
+WASP_PUBLIC bool TOMLNodeView_is_decorative(void * TOMLNodeView_ptr);
+WASP_PUBLIC size_t TOMLNodeView_non_decorative_children_count(void * TOMLNodeView_ptr);
+WASP_PUBLIC bool TOMLNodeView_is_leaf(void * TOMLNodeView_ptr);
+WASP_PUBLIC bool TOMLNodeView_is_null(void * TOMLNodeView_ptr);
+WASP_PUBLIC size_t TOMLNodeView_child_count(void * TOMLNodeView_ptr);
+WASP_PUBLIC bool TOMLNodeView_has_parent(void * TOMLNodeView_ptr);
+WASP_PUBLIC void TOMLNodeView_parent(void * TOMLNodeView_ptr,TOMLNodeView* parent);
+WASP_PUBLIC void TOMLNodeView_child_at(void * TOMLNodeView_ptr,TOMLNodeView* child,size_t * child_index);
+WASP_PUBLIC size_t TOMLNodeView_line(void * TOMLNodeView_ptr);
+WASP_PUBLIC size_t TOMLNodeView_column(void * TOMLNodeView_ptr);
+WASP_PUBLIC size_t TOMLNodeView_last_line(void * TOMLNodeView_ptr);
+WASP_PUBLIC size_t TOMLNodeView_last_column(void * TOMLNodeView_ptr);
+WASP_PUBLIC int TOMLNodeView_to_int(void * TOMLNodeView_ptr);
+WASP_PUBLIC int TOMLNodeView_to_checked_int(void * TOMLNodeView_ptr,bool * ok);
+WASP_PUBLIC double TOMLNodeView_to_double(void * TOMLNodeView_ptr);
+WASP_PUBLIC double TOMLNodeView_to_checked_double(void * TOMLNodeView_ptr,bool * ok);
+WASP_PUBLIC bool TOMLNodeView_to_bool(void * TOMLNodeView_ptr);
+WASP_PUBLIC bool TOMLNodeView_to_checked_bool(void * TOMLNodeView_ptr,bool * ok);
+WASP_PUBLIC void TOMLNodeView_to_string(void * TOMLNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
+WASP_PUBLIC void* TOMLNodeView_initialize();
+WASP_PUBLIC void TOMLNodeView_destroy(void * TOMLNodeView_ptr);
+WASP_PUBLIC void TOMLNodeIterator_next(void * TOMLNodeIterator_ptr);
+WASP_PUBLIC void TOMLNodeIterator_get(void * TOMLNodeIterator_ptr,TOMLNodeView* node);
+WASP_PUBLIC bool TOMLNodeIterator_valid(void * TOMLNodeIterator_ptr);
+WASP_PUBLIC void* TOMLNodeIterator_initialize();
+WASP_PUBLIC void TOMLNodeIterator_destroy(void * TOMLNodeIterator_ptr);
 #ifdef __cplusplus
 }
 #endif

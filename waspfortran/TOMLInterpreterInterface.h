@@ -16,34 +16,34 @@ typedef std::vector<wasp::Diagnostic> DiagnosticVector;
 #ifdef __cplusplus
 extern "C" {
 #endif
-bool DefaultTOMLInterpreter_parseFile(void * DefaultTOMLInterpreter_ptr,char* fileName);
-bool DefaultTOMLInterpreter_parseString(void * DefaultTOMLInterpreter_ptr,char* data);
-size_t DefaultTOMLInterpreter_root_index(void * DefaultTOMLInterpreter_ptr);
-void DefaultTOMLInterpreter_root(void * DefaultTOMLInterpreter_ptr,TOMLNodeView* root);
-void DefaultTOMLInterpreter_get_node(void * DefaultTOMLInterpreter_ptr,Value* datum,TOMLNodeView* node);
-bool DefaultTOMLInterpreter_failed(void * DefaultTOMLInterpreter_ptr);
-bool DefaultTOMLInterpreter_generate_object(void * DefaultTOMLInterpreter_ptr);
-void* DefaultTOMLInterpreter_object(void * DefaultTOMLInterpreter_ptr);
-void* DefaultTOMLInterpreter_error_diagnostics(void * DefaultTOMLInterpreter_ptr);
-void DefaultTOMLInterpreter_name(void * DefaultTOMLInterpreter_ptr, char * string2Populate, int * lengthOfString2Populate,size_t * node_index);
-void DefaultTOMLInterpreter_data(void * DefaultTOMLInterpreter_ptr, char * string2Populate, int * lengthOfString2Populate,size_t * node_index);
-bool DefaultTOMLInterpreter_is_decorative(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-bool DefaultTOMLInterpreter_is_leaf(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-bool DefaultTOMLInterpreter_is_null(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-size_t DefaultTOMLInterpreter_child_count(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-bool DefaultTOMLInterpreter_has_parent(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-size_t DefaultTOMLInterpreter_parent_node_index(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-size_t DefaultTOMLInterpreter_child_at(void * DefaultTOMLInterpreter_ptr,size_t * node_index,size_t * child_index);
-size_t DefaultTOMLInterpreter_line(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-size_t DefaultTOMLInterpreter_column(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-size_t DefaultTOMLInterpreter_last_line(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-size_t DefaultTOMLInterpreter_last_column(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-int DefaultTOMLInterpreter_to_int(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-int DefaultTOMLInterpreter_to_checked_int(void * DefaultTOMLInterpreter_ptr,size_t * node_index,bool * ok);
-double DefaultTOMLInterpreter_to_double(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
-double DefaultTOMLInterpreter_to_checked_double(void * DefaultTOMLInterpreter_ptr,size_t * node_index,bool * ok);
-void* DefaultTOMLInterpreter_initialize();
-void DefaultTOMLInterpreter_destroy(void * DefaultTOMLInterpreter_ptr);
+WASP_PUBLIC bool DefaultTOMLInterpreter_parseFile(void * DefaultTOMLInterpreter_ptr,char* fileName);
+WASP_PUBLIC bool DefaultTOMLInterpreter_parseString(void * DefaultTOMLInterpreter_ptr,char* data);
+WASP_PUBLIC size_t DefaultTOMLInterpreter_root_index(void * DefaultTOMLInterpreter_ptr);
+WASP_PUBLIC void DefaultTOMLInterpreter_root(void * DefaultTOMLInterpreter_ptr,TOMLNodeView* root);
+WASP_PUBLIC void DefaultTOMLInterpreter_get_node(void * DefaultTOMLInterpreter_ptr,Value* datum,TOMLNodeView* node);
+WASP_PUBLIC bool DefaultTOMLInterpreter_failed(void * DefaultTOMLInterpreter_ptr);
+WASP_PUBLIC bool DefaultTOMLInterpreter_generate_object(void * DefaultTOMLInterpreter_ptr);
+WASP_PUBLIC void* DefaultTOMLInterpreter_object(void * DefaultTOMLInterpreter_ptr);
+WASP_PUBLIC void* DefaultTOMLInterpreter_error_diagnostics(void * DefaultTOMLInterpreter_ptr);
+WASP_PUBLIC void DefaultTOMLInterpreter_name(void * DefaultTOMLInterpreter_ptr, char * string2Populate, int * lengthOfString2Populate,size_t * node_index);
+WASP_PUBLIC void DefaultTOMLInterpreter_data(void * DefaultTOMLInterpreter_ptr, char * string2Populate, int * lengthOfString2Populate,size_t * node_index);
+WASP_PUBLIC bool DefaultTOMLInterpreter_is_decorative(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC bool DefaultTOMLInterpreter_is_leaf(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC bool DefaultTOMLInterpreter_is_null(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultTOMLInterpreter_child_count(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC bool DefaultTOMLInterpreter_has_parent(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultTOMLInterpreter_parent_node_index(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultTOMLInterpreter_child_at(void * DefaultTOMLInterpreter_ptr,size_t * node_index,size_t * child_index);
+WASP_PUBLIC size_t DefaultTOMLInterpreter_line(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultTOMLInterpreter_column(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultTOMLInterpreter_last_line(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultTOMLInterpreter_last_column(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC int DefaultTOMLInterpreter_to_int(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC int DefaultTOMLInterpreter_to_checked_int(void * DefaultTOMLInterpreter_ptr,size_t * node_index,bool * ok);
+WASP_PUBLIC double DefaultTOMLInterpreter_to_double(void * DefaultTOMLInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC double DefaultTOMLInterpreter_to_checked_double(void * DefaultTOMLInterpreter_ptr,size_t * node_index,bool * ok);
+WASP_PUBLIC void* DefaultTOMLInterpreter_initialize();
+WASP_PUBLIC void DefaultTOMLInterpreter_destroy(void * DefaultTOMLInterpreter_ptr);
 #ifdef __cplusplus
 }
 #endif

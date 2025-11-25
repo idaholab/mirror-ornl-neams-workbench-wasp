@@ -2,6 +2,7 @@
 <generate name="TOMLNodeView">
     <include_relative name="wasptoml/TOMLNodeView.h"/>
     <include_relative name="waspcore/Iterator.h"/>
+    <include_relative name="waspcore/Object.h"/>
     <type_define name="TOMLNodeIterator" type="wasp::Iterator&lt;wasp::TOMLNodeView, wasp::FilePush&gt;"/>
     <using_namespace name="wasp"/>
     <class name="TOMLNodeView" >

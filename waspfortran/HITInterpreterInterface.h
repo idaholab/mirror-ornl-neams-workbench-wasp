@@ -16,31 +16,31 @@ typedef std::vector<wasp::Diagnostic> DiagnosticVector;
 #ifdef __cplusplus
 extern "C" {
 #endif
-bool DefaultHITInterpreter_parseFile(void * DefaultHITInterpreter_ptr,char* fileName);
-bool DefaultHITInterpreter_parseString(void * DefaultHITInterpreter_ptr,char* data);
-size_t DefaultHITInterpreter_root_index(void * DefaultHITInterpreter_ptr);
-void DefaultHITInterpreter_root(void * DefaultHITInterpreter_ptr,HITNodeView* root);
-bool DefaultHITInterpreter_failed(void * DefaultHITInterpreter_ptr);
-void* DefaultHITInterpreter_error_diagnostics(void * DefaultHITInterpreter_ptr);
-void DefaultHITInterpreter_name(void * DefaultHITInterpreter_ptr, char * string2Populate, int * lengthOfString2Populate,size_t * node_index);
-void DefaultHITInterpreter_data(void * DefaultHITInterpreter_ptr, char * string2Populate, int * lengthOfString2Populate,size_t * node_index);
-bool DefaultHITInterpreter_is_decorative(void * DefaultHITInterpreter_ptr,size_t * node_index);
-bool DefaultHITInterpreter_is_leaf(void * DefaultHITInterpreter_ptr,size_t * node_index);
-bool DefaultHITInterpreter_is_null(void * DefaultHITInterpreter_ptr,size_t * node_index);
-size_t DefaultHITInterpreter_child_count(void * DefaultHITInterpreter_ptr,size_t * node_index);
-bool DefaultHITInterpreter_has_parent(void * DefaultHITInterpreter_ptr,size_t * node_index);
-size_t DefaultHITInterpreter_parent_node_index(void * DefaultHITInterpreter_ptr,size_t * node_index);
-size_t DefaultHITInterpreter_child_at(void * DefaultHITInterpreter_ptr,size_t * node_index,size_t * child_index);
-size_t DefaultHITInterpreter_line(void * DefaultHITInterpreter_ptr,size_t * node_index);
-size_t DefaultHITInterpreter_column(void * DefaultHITInterpreter_ptr,size_t * node_index);
-size_t DefaultHITInterpreter_last_line(void * DefaultHITInterpreter_ptr,size_t * node_index);
-size_t DefaultHITInterpreter_last_column(void * DefaultHITInterpreter_ptr,size_t * node_index);
-int DefaultHITInterpreter_to_int(void * DefaultHITInterpreter_ptr,size_t * node_index);
-int DefaultHITInterpreter_to_checked_int(void * DefaultHITInterpreter_ptr,size_t * node_index,bool * ok);
-double DefaultHITInterpreter_to_double(void * DefaultHITInterpreter_ptr,size_t * node_index);
-double DefaultHITInterpreter_to_checked_double(void * DefaultHITInterpreter_ptr,size_t * node_index,bool * ok);
-void* DefaultHITInterpreter_initialize();
-void DefaultHITInterpreter_destroy(void * DefaultHITInterpreter_ptr);
+WASP_PUBLIC bool DefaultHITInterpreter_parseFile(void * DefaultHITInterpreter_ptr,char* fileName);
+WASP_PUBLIC bool DefaultHITInterpreter_parseString(void * DefaultHITInterpreter_ptr,char* data);
+WASP_PUBLIC size_t DefaultHITInterpreter_root_index(void * DefaultHITInterpreter_ptr);
+WASP_PUBLIC void DefaultHITInterpreter_root(void * DefaultHITInterpreter_ptr,HITNodeView* root);
+WASP_PUBLIC bool DefaultHITInterpreter_failed(void * DefaultHITInterpreter_ptr);
+WASP_PUBLIC void* DefaultHITInterpreter_error_diagnostics(void * DefaultHITInterpreter_ptr);
+WASP_PUBLIC void DefaultHITInterpreter_name(void * DefaultHITInterpreter_ptr, char * string2Populate, int * lengthOfString2Populate,size_t * node_index);
+WASP_PUBLIC void DefaultHITInterpreter_data(void * DefaultHITInterpreter_ptr, char * string2Populate, int * lengthOfString2Populate,size_t * node_index);
+WASP_PUBLIC bool DefaultHITInterpreter_is_decorative(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC bool DefaultHITInterpreter_is_leaf(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC bool DefaultHITInterpreter_is_null(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultHITInterpreter_child_count(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC bool DefaultHITInterpreter_has_parent(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultHITInterpreter_parent_node_index(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultHITInterpreter_child_at(void * DefaultHITInterpreter_ptr,size_t * node_index,size_t * child_index);
+WASP_PUBLIC size_t DefaultHITInterpreter_line(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultHITInterpreter_column(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultHITInterpreter_last_line(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC size_t DefaultHITInterpreter_last_column(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC int DefaultHITInterpreter_to_int(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC int DefaultHITInterpreter_to_checked_int(void * DefaultHITInterpreter_ptr,size_t * node_index,bool * ok);
+WASP_PUBLIC double DefaultHITInterpreter_to_double(void * DefaultHITInterpreter_ptr,size_t * node_index);
+WASP_PUBLIC double DefaultHITInterpreter_to_checked_double(void * DefaultHITInterpreter_ptr,size_t * node_index,bool * ok);
+WASP_PUBLIC void* DefaultHITInterpreter_initialize();
+WASP_PUBLIC void DefaultHITInterpreter_destroy(void * DefaultHITInterpreter_ptr);
 #ifdef __cplusplus
 }
 #endif

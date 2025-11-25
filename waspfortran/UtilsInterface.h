@@ -14,16 +14,16 @@ using namespace wasp;
 #ifdef __cplusplus
 extern "C" {
 #endif
-void ParseTreeStats_incrementTotalNodeCount(void * ParseTreeStats_ptr);
-void ParseTreeStats_incrementLeafNodeCount(void * ParseTreeStats_ptr);
-void ParseTreeStats_updateMaxDepth(void * ParseTreeStats_ptr,int * depth);
-void ParseTreeStats_updateLeafDataLengths(void * ParseTreeStats_ptr,size_t * len);
-void ParseTreeStats_incrementDecorativeNodeCount(void * ParseTreeStats_ptr);
-void ParseTreeStats_incrementDecorativeLeafNodeCount(void * ParseTreeStats_ptr);
-void ParseTreeStats_incrementDecorativeNonLeafNodeCount(void * ParseTreeStats_ptr);
-void ParseTreeStats_print(void * ParseTreeStats_ptr);
-void* ParseTreeStats_initialize();
-void ParseTreeStats_destroy(void * ParseTreeStats_ptr);
+WASP_PUBLIC void ParseTreeStats_incrementTotalNodeCount(void * ParseTreeStats_ptr);
+WASP_PUBLIC void ParseTreeStats_incrementLeafNodeCount(void * ParseTreeStats_ptr);
+WASP_PUBLIC void ParseTreeStats_updateMaxDepth(void * ParseTreeStats_ptr,int * depth);
+WASP_PUBLIC void ParseTreeStats_updateLeafDataLengths(void * ParseTreeStats_ptr,size_t * len);
+WASP_PUBLIC void ParseTreeStats_incrementDecorativeNodeCount(void * ParseTreeStats_ptr);
+WASP_PUBLIC void ParseTreeStats_incrementDecorativeLeafNodeCount(void * ParseTreeStats_ptr);
+WASP_PUBLIC void ParseTreeStats_incrementDecorativeNonLeafNodeCount(void * ParseTreeStats_ptr);
+WASP_PUBLIC void ParseTreeStats_print(void * ParseTreeStats_ptr);
+WASP_PUBLIC void* ParseTreeStats_initialize();
+WASP_PUBLIC void ParseTreeStats_destroy(void * ParseTreeStats_ptr);
 #ifdef __cplusplus
 }
 #endif

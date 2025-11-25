@@ -10,44 +10,45 @@
 #define HITNODEVIEWINTERFACE_H
 #include "wasphit/HITNodeView.h"
 #include "waspcore/Iterator.h"
+#include "waspcore/decl.h"
 using namespace wasp;
 typedef wasp::Iterator<wasp::HITNodeView, wasp::FilePush> HITNodeIterator;
 #ifdef __cplusplus
 extern "C" {
 #endif
-bool HITNodeView_is_named(void * HITNodeView_ptr,char* name);
-bool HITNodeView_is_named_ignore_case(void * HITNodeView_ptr,char* name);
-bool HITNodeView_name_starts_with(void * HITNodeView_ptr,char* name);
-bool HITNodeView_name_starts_with_ignore_case(void * HITNodeView_ptr,char* name);
-void HITNodeView_name(void * HITNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
-void HITNodeView_data(void * HITNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
-void HITNodeView_begin(void * HITNodeView_ptr,HITNodeIterator* iterator);
-bool HITNodeView_is_decorative(void * HITNodeView_ptr);
-size_t HITNodeView_non_decorative_children_count(void * HITNodeView_ptr);
-bool HITNodeView_is_leaf(void * HITNodeView_ptr);
-bool HITNodeView_is_null(void * HITNodeView_ptr);
-size_t HITNodeView_child_count(void * HITNodeView_ptr);
-bool HITNodeView_has_parent(void * HITNodeView_ptr);
-void HITNodeView_parent(void * HITNodeView_ptr,HITNodeView* parent);
-void HITNodeView_child_at(void * HITNodeView_ptr,HITNodeView* child,size_t * child_index);
-size_t HITNodeView_line(void * HITNodeView_ptr);
-size_t HITNodeView_column(void * HITNodeView_ptr);
-size_t HITNodeView_last_line(void * HITNodeView_ptr);
-size_t HITNodeView_last_column(void * HITNodeView_ptr);
-int HITNodeView_to_int(void * HITNodeView_ptr);
-int HITNodeView_to_checked_int(void * HITNodeView_ptr,bool * ok);
-double HITNodeView_to_double(void * HITNodeView_ptr);
-double HITNodeView_to_checked_double(void * HITNodeView_ptr,bool * ok);
-bool HITNodeView_to_bool(void * HITNodeView_ptr);
-bool HITNodeView_to_checked_bool(void * HITNodeView_ptr,bool * ok);
-void HITNodeView_to_string(void * HITNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
-void* HITNodeView_initialize();
-void HITNodeView_destroy(void * HITNodeView_ptr);
-void HITNodeIterator_next(void * HITNodeIterator_ptr);
-void HITNodeIterator_get(void * HITNodeIterator_ptr,HITNodeView* node);
-bool HITNodeIterator_valid(void * HITNodeIterator_ptr);
-void* HITNodeIterator_initialize();
-void HITNodeIterator_destroy(void * HITNodeIterator_ptr);
+WASP_PUBLIC bool HITNodeView_is_named(void * HITNodeView_ptr,char* name);
+WASP_PUBLIC bool HITNodeView_is_named_ignore_case(void * HITNodeView_ptr,char* name);
+WASP_PUBLIC bool HITNodeView_name_starts_with(void * HITNodeView_ptr,char* name);
+WASP_PUBLIC bool HITNodeView_name_starts_with_ignore_case(void * HITNodeView_ptr,char* name);
+WASP_PUBLIC void HITNodeView_name(void * HITNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
+WASP_PUBLIC void HITNodeView_data(void * HITNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
+WASP_PUBLIC void HITNodeView_begin(void * HITNodeView_ptr,HITNodeIterator* iterator);
+WASP_PUBLIC bool HITNodeView_is_decorative(void * HITNodeView_ptr);
+WASP_PUBLIC size_t HITNodeView_non_decorative_children_count(void * HITNodeView_ptr);
+WASP_PUBLIC bool HITNodeView_is_leaf(void * HITNodeView_ptr);
+WASP_PUBLIC bool HITNodeView_is_null(void * HITNodeView_ptr);
+WASP_PUBLIC size_t HITNodeView_child_count(void * HITNodeView_ptr);
+WASP_PUBLIC bool HITNodeView_has_parent(void * HITNodeView_ptr);
+WASP_PUBLIC void HITNodeView_parent(void * HITNodeView_ptr,HITNodeView* parent);
+WASP_PUBLIC void HITNodeView_child_at(void * HITNodeView_ptr,HITNodeView* child,size_t * child_index);
+WASP_PUBLIC size_t HITNodeView_line(void * HITNodeView_ptr);
+WASP_PUBLIC size_t HITNodeView_column(void * HITNodeView_ptr);
+WASP_PUBLIC size_t HITNodeView_last_line(void * HITNodeView_ptr);
+WASP_PUBLIC size_t HITNodeView_last_column(void * HITNodeView_ptr);
+WASP_PUBLIC int HITNodeView_to_int(void * HITNodeView_ptr);
+WASP_PUBLIC int HITNodeView_to_checked_int(void * HITNodeView_ptr,bool * ok);
+WASP_PUBLIC double HITNodeView_to_double(void * HITNodeView_ptr);
+WASP_PUBLIC double HITNodeView_to_checked_double(void * HITNodeView_ptr,bool * ok);
+WASP_PUBLIC bool HITNodeView_to_bool(void * HITNodeView_ptr);
+WASP_PUBLIC bool HITNodeView_to_checked_bool(void * HITNodeView_ptr,bool * ok);
+WASP_PUBLIC void HITNodeView_to_string(void * HITNodeView_ptr, char * string2Populate, int * lengthOfString2Populate);
+WASP_PUBLIC void* HITNodeView_initialize();
+WASP_PUBLIC void HITNodeView_destroy(void * HITNodeView_ptr);
+WASP_PUBLIC void HITNodeIterator_next(void * HITNodeIterator_ptr);
+WASP_PUBLIC void HITNodeIterator_get(void * HITNodeIterator_ptr,HITNodeView* node);
+WASP_PUBLIC bool HITNodeIterator_valid(void * HITNodeIterator_ptr);
+WASP_PUBLIC void* HITNodeIterator_initialize();
+WASP_PUBLIC void HITNodeIterator_destroy(void * HITNodeIterator_ptr);
 #ifdef __cplusplus
 }
 #endif

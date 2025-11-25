@@ -16,11 +16,11 @@ typedef std::vector<wasp::Diagnostic> DiagnosticVector;
 #ifdef __cplusplus
 extern "C" {
 #endif
-size_t DiagnosticVector_size(void * DiagnosticVector_ptr);
-bool DiagnosticVector_empty(void * DiagnosticVector_ptr);
-void* DiagnosticVector_at(void * DiagnosticVector_ptr,size_t * index);
-void* DiagnosticVector_initialize();
-void DiagnosticVector_destroy(void * DiagnosticVector_ptr);
+WASP_PUBLIC size_t DiagnosticVector_size(void * DiagnosticVector_ptr);
+WASP_PUBLIC bool DiagnosticVector_empty(void * DiagnosticVector_ptr);
+WASP_PUBLIC void* DiagnosticVector_at(void * DiagnosticVector_ptr,size_t * index);
+WASP_PUBLIC void* DiagnosticVector_initialize();
+WASP_PUBLIC void DiagnosticVector_destroy(void * DiagnosticVector_ptr);
 #ifdef __cplusplus
 }
 #endif

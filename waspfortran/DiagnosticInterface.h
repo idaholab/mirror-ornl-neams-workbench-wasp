@@ -14,15 +14,15 @@ using namespace wasp;
 #ifdef __cplusplus
 extern "C" {
 #endif
-void Diagnostic_message(void * Diagnostic_ptr, char * string2Populate, int * lengthOfString2Populate);
-void Diagnostic_str(void * Diagnostic_ptr, char * string2Populate, int * lengthOfString2Populate);
-void Diagnostic_filename(void * Diagnostic_ptr, char * string2Populate, int * lengthOfString2Populate);
-int Diagnostic_start_line(void * Diagnostic_ptr);
-int Diagnostic_start_column(void * Diagnostic_ptr);
-int Diagnostic_end_line(void * Diagnostic_ptr);
-int Diagnostic_end_column(void * Diagnostic_ptr);
-void* Diagnostic_initialize();
-void Diagnostic_destroy(void * Diagnostic_ptr);
+WASP_PUBLIC void Diagnostic_message(void * Diagnostic_ptr, char * string2Populate, int * lengthOfString2Populate);
+WASP_PUBLIC void Diagnostic_str(void * Diagnostic_ptr, char * string2Populate, int * lengthOfString2Populate);
+WASP_PUBLIC void Diagnostic_filename(void * Diagnostic_ptr, char * string2Populate, int * lengthOfString2Populate);
+WASP_PUBLIC int Diagnostic_start_line(void * Diagnostic_ptr);
+WASP_PUBLIC int Diagnostic_start_column(void * Diagnostic_ptr);
+WASP_PUBLIC int Diagnostic_end_line(void * Diagnostic_ptr);
+WASP_PUBLIC int Diagnostic_end_column(void * Diagnostic_ptr);
+WASP_PUBLIC void* Diagnostic_initialize();
+WASP_PUBLIC void Diagnostic_destroy(void * Diagnostic_ptr);
 #ifdef __cplusplus
 }
 #endif
