@@ -81,6 +81,10 @@ TRIBITS_ADD_LIBRARY(waspfortran
 
 SET_TARGET_PROPERTIES(waspfortran
      PROPERTIES  LINKER_LANGUAGE  Fortran )
+#Assuming we use intel, I am not sure what the equivalent is for mingw
+if (WIN32)
+  target_compile_options(waspfortran PRIVATE "/Qexports")
+endif()
 
 # Module files are not present at the time of configuration
 # so glob and copy them at the time of installation.

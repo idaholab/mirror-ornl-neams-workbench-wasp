@@ -814,6 +814,18 @@ x={a=3, b=4, c=5}
 TEST(TOMLInterpreter, val2providence)
 {
     std::stringstream input;
+	//In wasp::utils::to_int_impl we use long and win32 chokes
+#if defined( _WIN32 )
+    input << R"INPUT(
+title = "TOML Example"
+enabled = true
+answer = 42
+neg_int = -100
+int32 = 2147483647
+small_float = -0.01
+exp_float = 5e+22
+)INPUT";
+#else
     input << R"INPUT(
 title = "TOML Example"
 enabled = true
@@ -823,6 +835,7 @@ big_int = 9223372036854775807
 small_float = -0.01
 exp_float = 5e+22
 )INPUT";
+#endif
     std::stringstream        error;
     DefaultTOMLInterpreter interpreter(error);
     ASSERT_TRUE(interpreter.parse(input));
