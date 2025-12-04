@@ -516,7 +516,7 @@ MeltTemp of LiF is 1121.2
 Salt NaF density at 1400.0 is 1.8695999999999997
 ```
 
-Similarly, if a validation error is introduced an informative diagnostic is emitted with applicable providence of the issue:
+Similarly, if a validation error is introduced an informative diagnostic is emitted with applicable provenance of the issue:
 
 ```shell
 problem.son:12.19: MaxTemp value of 1367.5 is less than or equal to the allowed minimum exclusive value of 1523.6 located at MinTemp on line 11 column 19!

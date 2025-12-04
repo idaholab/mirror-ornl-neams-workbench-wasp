@@ -2,7 +2,7 @@ from wasp import *
 from io import StringIO
 
 class DeserializedResult:
-    '''Stores both input node (providence), action results (user data), and value default
+    '''Stores both input node (provenance), action results (user data), and value default
     '''
     def __init__(self, node:WaspNode, interpreter:Interpreter, action=None):
         self.action = action

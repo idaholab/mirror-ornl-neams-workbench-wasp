@@ -99,8 +99,8 @@ bool TOMLInterpreter<S>::assign_value(Value& v, const NodeView& n)
         Super::error_diagnostic() << position(&Super::stream_name(), n.line(), n.column())
             << ": " << n.name() << " (" << n.data() << ") failed to convert!" << std::endl;
     }
-    //introduce the providence information
-    assignProvidence(v,n);
+    //introduce the provenance information
+    assignProvenance(v,n);
     return ok;
 }
 
@@ -251,7 +251,7 @@ bool TOMLInterpreter<S>::generate_object()
 }
 
 template<class S>
-void TOMLInterpreter<S>::assignProvidence(Value& v, const NodeView& n)
+void TOMLInterpreter<S>::assignProvenance(Value& v, const NodeView& n)
 {
     v.set_pid(m_object_node_indices.size());
     m_object_node_indices.push_back(n.node_index());

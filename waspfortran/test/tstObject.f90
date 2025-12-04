@@ -8,7 +8,7 @@ program tomlinterpreter
 
    implicit none
    call testComplex()
-   call testSpecFileProvidence()
+   call testSpecFileProvenance()
 contains
    subroutine dumpDiagnostic(interp)
       implicit none
@@ -191,7 +191,7 @@ contains
       end do
    end subroutine
 
-   subroutine testSpecFileProvidence()
+   subroutine testSpecFileProvenance()
       implicit none
       type(DefaultTOMLInterpreter) :: interp
       type(DataObject) :: root_object, outer_object, inner_object
@@ -301,10 +301,10 @@ contains
       call root_object%get_value(v, "pi")
       call interp%get_node(v, node)
       if (node%line() /= 2 .or. node%column() /= 6) then
-         print *, "Incorrect providence information for object 'pi' line:column ", node%line(), " should be : 2:6!"
+         print *, "Incorrect provenance information for object 'pi' line:column ", node%line(), " should be : 2:6!"
          stop 1
       else
-         print *, "Success! Correctly identified real value data providence"
+         print *, "Success! Correctly identified real value data provenance"
       end if
 
       ! int
@@ -312,10 +312,10 @@ contains
       call root_object%get_value(v, "answer")
       call interp%get_node(v, node)
       if (node%line() /= 5 .or. node%column() /= 10) then
-         print *, "Incorrect providence information for object 'answer' line:column ", node%line(), " should be : 2:6!"
+         print *, "Incorrect provenance information for object 'answer' line:column ", node%line(), " should be : 2:6!"
          stop 1
       else
-         print *, "Success! Correctly identified int value data providence"
+         print *, "Success! Correctly identified int value data provenance"
       end if
 
       ! str
@@ -323,10 +323,10 @@ contains
       call root_object%get_value(v, "title")
       call interp%get_node(v, node)
       if (node%line() /= 3 .or. node%column() /= 9) then
-         print *, "Incorrect providence information for object 'title' line:column ", node%line(), " should be : 2:6!"
+         print *, "Incorrect provenance information for object 'title' line:column ", node%line(), " should be : 2:6!"
          stop 1
       else
-         print *, "Success! Correctly identified string value data providence"
+         print *, "Success! Correctly identified string value data provenance"
       end if
 
       ! Nested table
@@ -335,10 +335,10 @@ contains
       call inner_object%get_value(v, "ip") !<--- this is a string
       call interp%get_node(v, node)
       if (node%line() /= 33 .or. node%column() /= 8) then
-         print *, "Incorrect providence information for object 'servers.alpha.ip' line:column ", node%line(), " should be : 2:6!"
+         print *, "Incorrect provenance information for object 'servers.alpha.ip' line:column ", node%line(), " should be : 2:6!"
          stop 1
       else
-         print *, "Success! Correctly identified providence for nested tables"
+         print *, "Success! Correctly identified provenance for nested tables"
       end if
 
       ! Array of table
@@ -347,14 +347,14 @@ contains
       call inner_object%get_value(v, "sku") !<--- this is an int
       call interp%get_node(v, node)
       if (node%line() /= 47 .or. node%column() /= 7) then
-      print *, "Incorrect providence information for object '[[products]][2]['sku']' line:column ", node%line(), " should be : 2:6!"
+      print *, "Incorrect provenance information for object '[[products]][2]['sku']' line:column ", node%line(), " should be : 2:6!"
          stop 1
       else
-         print *, "Success! Correctly identified providence for nested tables"
+         print *, "Success! Correctly identified provenance for nested tables"
       end if
       ! Wrapped types should be destroyed before going out of scope to avoid memory leaks
       call node%destroy()
       call interp%destroy()
-   end subroutine testSpecFileProvidence
+   end subroutine testSpecFileProvenance
 
 end program

@@ -811,7 +811,7 @@ x={a=3, b=4, c=5}
     EXPECT_TRUE(x.child_at(x.child_count()-1).is_terminator());
 }
 
-TEST(TOMLInterpreter, val2providence)
+TEST(TOMLInterpreter, val2provenance)
 {
     std::stringstream input;
 	//In wasp::utils::to_int_impl we use long and win32 chokes

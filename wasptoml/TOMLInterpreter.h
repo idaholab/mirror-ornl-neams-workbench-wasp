@@ -144,11 +144,11 @@ class WASP_PUBLIC TOMLInterpreter : public Interpreter<S>
 private:
 
     /**
-    * @brief assignProvidence enables mapping a Value to the providence provided by NodeView
-    * @param v the Value that is having providence assigned
-    * @param n the NodeView from which the providence originates.
+    * @brief assignProvenance enables mapping a Value to the provenance provided by NodeView
+    * @param v the Value that is having provenance assigned
+    * @param n the NodeView from which the provenance originates.
     */
-    void assignProvidence(Value& v, const NodeView& n);
+    void assignProvenance(Value& v, const NodeView& n);
 
     bool build_object(DataObject& object, const NodeView& node);
     bool build_array(DataArray& array, const NodeView& node);

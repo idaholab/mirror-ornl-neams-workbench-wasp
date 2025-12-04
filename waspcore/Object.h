@@ -143,8 +143,8 @@ class WASP_PUBLIC Value
      */
      void set_pid(const size_t id) { pid = id; };
     /**
-     * @brief get_pid the return this Value's providence id
-     * @return pid the providence identifier for this value
+     * @brief get_pid the return this Value's provenance id
+     * @return pid the provenance identifier for this value
      */
      const size_t get_pid() const { return pid; };
 
