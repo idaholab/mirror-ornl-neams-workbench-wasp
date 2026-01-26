@@ -8,7 +8,11 @@
 !!/
 module DataObject_M
 use, intrinsic :: ISO_C_BINDING
+        use, intrinsic :: ISO_FORTRAN_ENV, only : real64, int32
 use DataObject_I
+        implicit none
+        public :: ReadObject
+
 type Value
     type(C_PTR) :: instance_ptr=C_NULL_PTR
     contains
@@ -81,6 +85,22 @@ type DataArray
     procedure, pass(this) :: initialize => DataArray_initialize
     procedure, pass(this) :: destroy => DataArray_destroy
 end type DataArray
+   !TODO it is probably more valuable to have this in the wasp wrapper layer
+   interface ReadObject
+      !int, double, bool ,str (required | defaulted?)
+      module procedure ReadIntegerObjectRequired
+      module procedure ReadRealObjectRequired
+      module procedure ReadBoolObjectRequired
+      module procedure ReadStringObjectRequired
+      module procedure ReadIntegerObject
+      module procedure ReadRealObject
+      module procedure ReadBoolObject
+      module procedure ReadStringObject
+      module procedure ReadIntegerArray
+      module procedure ReadIntegerArrayObject
+      module procedure ReadRealArray
+      module procedure ReadRealArrayObject
+   end interface ReadObject
 contains
 function Value_size(this) result(result2Return)
     implicit none
@@ -476,4 +496,238 @@ subroutine DataArray_destroy(this)
     call f_DataArray_destroy(this%instance_ptr)
     this%instance_ptr = C_NULL_PTR
 end subroutine
+!> @brief Checks a @c DataObject for a @c key and returns the value it holds. Will produce an error if the key is missing
+!> @param object the parent object which is checked to contain @c key
+!> @param key the name under which the expected value is stored
+!> @returns retvalue the typed retun from the key (no default should be expected)
+   subroutine ReadRealObjectRequired(object, key, retvalue)
+
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      real(8), intent(inout) :: retvalue
+
+      if (object%contains(key)) then
+         retvalue = object%to_double(key)
+      else
+         !TODO there is a lot massaging left here
+!         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadRealObjectRequired')
+                        print *, 0, 'Unknonwn key ', key, "called by ReadRealObjectRequired"
+      end if
+   end subroutine ReadRealObjectRequired
+
+!> @brief Checks a @c DataObject for a @c key and returns the value it holds. Will produce an error if the key is missing
+!> @param object the parent object which is checked to contain @c key
+!> @param key the name under which the expected value is stored
+!> @returns retvalue the typed retun from the key (no default should be expected)
+   subroutine ReadIntegerObjectRequired(object, key, retvalue)
+
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      integer(4), intent(inout) :: retvalue
+
+      if (object%contains(key)) then
+         retvalue = object%to_int(key)
+      else
+         !TODO there is a lot massaging left here
+!         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadIntegerObjectRequired')
+                        print *, 7, 'Could not find an array by the name ', key, "called by ReadIntegerObjectRequired"
+      end if
+   end subroutine ReadIntegerObjectRequired
+
+!> @brief Checks a @c DataObject for a @c key and returns the value it holds. Will produce an error if the key is missing
+!> @param object the parent object which is checked to contain @c key
+!> @param key the name under which the expected value is stored
+!> @returns retvalue the typed retun from the key (no default should be expected)
+   subroutine ReadBoolObjectRequired(object, key, retvalue)
+
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      logical, intent(inout) :: retvalue
+
+      if (object%contains(key)) then
+         retvalue = object%to_bool(key)
+      else
+         !TODO there is a lot massaging left here
+!         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadBoolObjectRequired')
+                        print *, 7, 'Could not find an array by the name ', key, "called by ReadBoolObjectRequired"
+      end if
+   end subroutine ReadBoolObjectRequired
+
+!> @brief Checks a @c DataObject for a @c key and returns the value it holds. Will produce an error if the key is missing
+!> @param object the parent object which is checked to contain @c key
+!> @param key the name under which the expected value is stored
+!> @returns retvalue the typed retun from the key (no default should be expected)
+   subroutine ReadStringObjectRequired(object, key, retvalue)
+
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      character(len=*), intent(inout) :: retvalue
+
+      character(len=256) :: buffer
+
+      if (object%contains(key)) then
+         call object%get_string(buffer, key)
+         retvalue = trim(buffer)
+      else
+         !TODO there is a lot massaging left here
+!         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadStringObjectRequired')
+                        print *, 7, 'Could not find an array by the name ', key, "called by ReadStringObjectRequired"
+      end if
+   end subroutine ReadStringObjectRequired
+
+! !> @brief Checks a @c DataObject for a @c key and returns the value it holds. Will produce an error if the key is missing
+! !> @param object the parent object which is checked to contain @c key
+! !> @param key the name under which the expected value is stored
+! !> @returns retvalue the typed retun from the key (no default should be expected)
+!    subroutine ReadIntegerObjectChecked(object, key, retvalue, minval, maxval, message)
+!       type(DataObject), intent(in) :: object
+!       character(len=*), intent(in) :: key
+!       integer(siK), intent(in) :: minval
+!       integer(siK), intent(in) :: maxval
+!       character(len=*), intent(in) :: message
+!       integer(sik), intent(out) :: retvalue
+!
+!       type(Value) :: v
+!       type(TOMLNodeView) :: node
+!
+!       call ReadIntegerObjectRequired(object, key, retvalue)
+!       if ((retvalue .GT. maxval) .OR. (retvalue .LT. minval)) then
+!          call object%get_value(v)
+!          call interp%get_node(v, node)
+!          print *, key, ' at ', node%line(), ':', node%column(), " should be between ", minval, " and ", maxval
+!          call error(7, message)
+!       end if
+!    end subroutine
+
+   !> @brief Checks a @c DataObject for a @c key and returns the value it holds. Will produce an error if the key is missing
+   !> @param object the parent object which is checked to contain @c key
+   !> @param key the name under which the expected value is stored
+   !> @returns retvalue the typed retun from the key
+   subroutine ReadBoolObject(object, key, defvalue, retvalue)
+
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      logical, intent(in) :: defvalue
+      logical, intent(inout) :: retvalue
+
+      if (object%contains(key)) then
+         retvalue = object%to_bool(key)
+      else
+         retvalue = defvalue
+      end if
+   end subroutine ReadBoolObject
+   subroutine ReadRealObject(object, key, defvalue, retvalue)
+
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      real(8), intent(in) :: defvalue
+      real(8), intent(inout) :: retvalue
+
+      if (object%contains(key)) then
+         retvalue = object%to_double(key)
+      else
+         retvalue = defvalue
+      end if
+   end subroutine ReadRealObject
+   subroutine ReadIntegerObject(object, key, defvalue, retvalue)
+
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      integer(4), intent(in) :: defvalue
+      integer(4), intent(inout) :: retvalue
+
+      if (object%contains(key)) then
+         retvalue = object%to_int(key)
+      else
+         retvalue = defvalue
+      end if
+   end subroutine ReadIntegerObject
+!> @brief Checks a @c DataObject for a @c key and returns the value it holds. Will produce an error if the key is missing
+!> @param object the parent object which is checked to contain @c key
+!> @param key the name under which the expected value is stored
+!> @returns retvalue the typed retun from the key (no default should be expected)
+   subroutine ReadStringObject(object, key, defvalue, retvalue)
+
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      character(len=*), intent(in) :: defvalue
+      character(len=*), intent(inout) :: retvalue
+
+      character(len=256) :: buffer
+
+      if (object%contains(key)) then
+         call object%get_string(buffer, key)
+         retvalue = trim(adjustl(buffer))
+      else
+         retvalue = defvalue
+      end if
+   end subroutine ReadStringObject
+
+   subroutine ReadRealArrayObject(object, key, ret)
+
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      real(8), intent(inout) :: ret(:)
+
+      type(DataArray) :: array
+
+      if (object%has_array(key)) then
+         call object%get_array(array, key)
+         call ReadObject(array, ret)
+      else
+!         call error(7, 'Could not find an array by the name '//key, & & calledBy='ReadIntegerArrayObject')
+                        print *, 7, 'Could not find an array by the name ', key, "called by ReadIntegerArrayObject"
+      end if
+   end subroutine ReadRealArrayObject
+   subroutine ReadIntegerArrayObject(object, key, ret)
+
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      integer(4), intent(inout) :: ret(:)
+
+      type(DataArray) :: array
+
+      if (object%has_array(key)) then
+         call object%get_array(array, key)
+         call ReadObject(array, ret)
+      else
+!         call error(7, 'Could not find an array by the name '//key, & & calledBy='ReadIntegerArrayObject')
+                        print *, 7, 'Could not find an array by the name ', key, "called by ReadIntegerArrayObject"
+      end if
+
+   end subroutine ReadIntegerArrayObject
+   subroutine ReadRealArray(array, ret)
+
+      type(DataArray), intent(in) :: array
+      real(8), intent(inout) :: ret(:)
+
+      integer(4) :: i, n
+      n = array%size()
+      if (n <= size(ret)) then
+         do i = 1, n
+            ret(i) = array%to_double(i)
+         end do
+      else
+!         call error(7, 'There are more elements than provided!', calledBy='ReadRealArray')
+                        print *, 7, 'Could not find an array by the name ', "called by ReadRealArray"
+      end if
+
+   end subroutine ReadRealArray
+   subroutine ReadIntegerArray(array, ret)
+
+      type(DataArray), intent(in) :: array
+      integer(4), intent(inout) :: ret(:)
+
+      integer(4) :: i, n
+      n = array%size()
+      if (n <= size(ret)) then
+         do i = 1, n
+            ret(i) = array%to_int(i)
+         end do
+      else
+!         call error(7, 'There are more elements in than provided!', calledBy='ReadIntegerArray')
+                        print *, 7, 'Could not find an array by the name ', "called by ReadIntegerArray"
+      end if
+
+   end subroutine ReadIntegerArray
 end module DataObject_M
