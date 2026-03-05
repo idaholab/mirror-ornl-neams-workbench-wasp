@@ -96,10 +96,14 @@ end type DataArray
       module procedure ReadRealObject
       module procedure ReadBoolObject
       module procedure ReadStringObject
-      module procedure ReadIntegerArray
-      module procedure ReadIntegerArrayObject
-      module procedure ReadRealArray
-      module procedure ReadRealArrayObject
+      module procedure ReadArray
+      module procedure ReadArray2d
+      module procedure ReadArray3d
+      module procedure ReadObjectArrayObjectN
+      module procedure ReadObjectArrayN
+      module procedure ReadObjectArray3d
+      module procedure ReadObjectArray2d
+      module procedure ReadObjectArray1d
    end interface ReadObject
 contains
 function Value_size(this) result(result2Return)
@@ -512,6 +516,8 @@ end subroutine
          !TODO there is a lot massaging left here
 !         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadRealObjectRequired')
                         print *, 0, 'Unknonwn key ', key, "called by ReadRealObjectRequired"
+      call backtrace()
+      stop
       end if
    end subroutine ReadRealObjectRequired
 
@@ -525,12 +531,12 @@ end subroutine
       character(len=*), intent(in) :: key
       integer(4), intent(inout) :: retvalue
 
-      if (object%contains(key)) then
+      if (object%has_int(key)) then
          retvalue = object%to_int(key)
       else
-         !TODO there is a lot massaging left here
-!         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadIntegerObjectRequired')
-                        print *, 7, 'Could not find an array by the name ', key, "called by ReadIntegerObjectRequired"
+        print *, 7, 'Could not find an array by the name ', key, " called by ReadIntegerObjectRequired"
+      call backtrace()
+      stop
       end if
    end subroutine ReadIntegerObjectRequired
 
@@ -550,6 +556,8 @@ end subroutine
          !TODO there is a lot massaging left here
 !         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadBoolObjectRequired')
                         print *, 7, 'Could not find an array by the name ', key, "called by ReadBoolObjectRequired"
+      call backtrace()
+      stop
       end if
    end subroutine ReadBoolObjectRequired
 
@@ -572,6 +580,8 @@ end subroutine
          !TODO there is a lot massaging left here
 !         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadStringObjectRequired')
                         print *, 7, 'Could not find an array by the name ', key, "called by ReadStringObjectRequired"
+      call backtrace()
+      stop
       end if
    end subroutine ReadStringObjectRequired
 
@@ -663,71 +673,165 @@ end subroutine
       end if
    end subroutine ReadStringObject
 
-   subroutine ReadRealArrayObject(object, key, ret)
+   subroutine ReadObjectArray3d(object, key, ret)
 
       type(DataObject), intent(in) :: object
       character(len=*), intent(in) :: key
-      real(8), intent(inout) :: ret(:)
+      class(*), intent(inout) :: ret(:,:,:)
 
-      type(DataArray) :: array
+      integer(4) :: i
+      type(DataArray) :: child_array
 
-      if (object%has_array(key)) then
-         call object%get_array(array, key)
-         call ReadObject(array, ret)
+      if( object%has_array(key) ) then
+        call object%get_array(child_array, key)
+        call ReadObject(child_array,ret)
       else
-!         call error(7, 'Could not find an array by the name '//key, & & calledBy='ReadIntegerArrayObject')
-                        print *, 7, 'Could not find an array by the name ', key, "called by ReadIntegerArrayObject"
+        print*, key
+        STOP "Array not found in 3d array from object"
       end if
-   end subroutine ReadRealArrayObject
-   subroutine ReadIntegerArrayObject(object, key, ret)
+
+   end subroutine ReadObjectArray3d
+   subroutine ReadObjectArray2d(object, key, ret)
 
       type(DataObject), intent(in) :: object
       character(len=*), intent(in) :: key
-      integer(4), intent(inout) :: ret(:)
+      class(*), intent(inout) :: ret(:,:)
 
-      type(DataArray) :: array
+      integer(4) :: i
+      type(DataArray) :: child_array
 
-      if (object%has_array(key)) then
-         call object%get_array(array, key)
-         call ReadObject(array, ret)
+      if( object%has_array(key) ) then
+        call object%get_array(child_array, key)
+        call ReadObject(child_array,ret)
       else
-!         call error(7, 'Could not find an array by the name '//key, & & calledBy='ReadIntegerArrayObject')
-                        print *, 7, 'Could not find an array by the name ', key, "called by ReadIntegerArrayObject"
+        print*, key
+        STOP "Array not found in 2d array from object"
       end if
+   end subroutine ReadObjectArray2d
+   subroutine ReadObjectArray1d(object, key, ret)
 
-   end subroutine ReadIntegerArrayObject
-   subroutine ReadRealArray(array, ret)
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      class(*), intent(inout) :: ret(:)
+
+      integer(4) :: i
+      type(DataArray) :: child_array
+
+      if( object%has_array(key) ) then
+        call object%get_array(child_array, key)
+        call ReadObject(child_array,ret)
+      else
+        print*, key
+        STOP "Array not found in 1d array from object"
+      end if
+   end subroutine ReadObjectArray1d
+   subroutine ReadArray(array, ret)
 
       type(DataArray), intent(in) :: array
-      real(8), intent(inout) :: ret(:)
+      class(*), intent(inout) :: ret(:)
 
       integer(4) :: i, n
       n = array%size()
       if (n <= size(ret)) then
-         do i = 1, n
-            ret(i) = array%to_double(i)
-         end do
+         select type(ret)
+         type is (real(8))
+           do i = 1, n
+              ret(i) = array%to_double(i)
+           end do
+         type is(integer(4))
+           do i = 1, n
+              ret(i) = array%to_int(i)
+           end do
+         class default
+           stop "Unsupported type in ReadArray"
+         end select
       else
-!         call error(7, 'There are more elements than provided!', calledBy='ReadRealArray')
-                        print *, 7, 'Could not find an array by the name ', "called by ReadRealArray"
+        print *, 7, 'Array size mismatch, Array Size = ', n, ', return size = ', size(ret)
+        stop
       end if
-
-   end subroutine ReadRealArray
-   subroutine ReadIntegerArray(array, ret)
+   end subroutine ReadArray
+   subroutine ReadArray2d(array, ret)
 
       type(DataArray), intent(in) :: array
-      integer(4), intent(inout) :: ret(:)
+      class(*), intent(inout) :: ret(:,:)
 
       integer(4) :: i, n
-      n = array%size()
-      if (n <= size(ret)) then
-         do i = 1, n
-            ret(i) = array%to_int(i)
-         end do
-      else
-!         call error(7, 'There are more elements in than provided!', calledBy='ReadIntegerArray')
-                        print *, 7, 'Could not find an array by the name ', "called by ReadIntegerArray"
-      end if
+      type(DataArray) :: child_array
 
-   end subroutine ReadIntegerArray
+      n = array%size()
+      if (n <= size(ret,dim=2)) then
+        do i = 1, n
+          call array%get_array(child_array,i)
+          call ReadObject(child_array, ret(:,i))
+        end do
+      else
+        print *, 7, 'Array size of dimentions 2 mismatch, Array Size = ', n, ', return size = ', size(ret)
+        stop
+      end if
+   end subroutine ReadArray2d
+
+   subroutine ReadArray3d(array, ret)
+      type(DataArray), intent(in) :: array
+      class(*), intent(inout) :: ret(:,:,:)
+
+      integer(4) :: i, n
+      type(DataArray) :: child_array
+
+      n = array%size()
+      if (n <= size(ret,dim=3)) then
+        do i = 1, n
+          call array%get_array(child_array,i)
+          call ReadObject(child_array, ret(:,:,i))
+        end do
+      else
+        print *, 7, 'Array size of dimentions 3 mismatch, Array Size = ', n, ', return size = ', size(ret)
+        stop
+      end if
+   end subroutine ReadArray3d
+   subroutine ReadObjectArrayObjectN(object, key, n, ret)
+      type(DataObject), intent(in) :: object
+      character(len=*), intent(in) :: key
+      integer(4), intent(in) :: n
+      real(8), intent(inout) :: ret(*)
+
+      type(DataArray) :: array
+      integer(4) :: r
+
+      r = 0
+      if (object%has_array(key)) then
+         call object%get_array(array, key)
+         call ReadObject(array, n, r, ret)
+      else
+!         call error(7, 'Could not find an array by the name '//key, & & calledBy='ReadIntegerArrayObject')
+                        print *, 7, 'Could not find an array by the name ', key, "called by ReadIntegerArrayObject"
+      call backtrace()
+      stop
+      end if
+   end subroutine ReadObjectArrayObjectN
+   recursive subroutine ReadObjectArrayN(array, n, r, ret)
+
+      type(DataArray), intent(in) :: array
+      integer(4), intent(in) :: n
+      integer(4), intent(inout) :: r
+      real(8), intent(inout) :: ret(*)
+
+      integer(4) :: s, i
+      type(DataArray) :: child_array
+
+      do s=1, array%size()
+         if ( array%is_array(s) ) then
+            call array%get_array(child_array, s)
+            call ReadObject(child_array, n, r, ret)
+         else if ( array%is_double(s) .and. r < n) then
+            r = r + 1
+            ret(r) = array%to_int(s)
+         else
+           print *, 7, 'Too many entries to load in the given array'
+           print*, "The number of elements : ", r, " plus ", array%size(), " is more than the space allocated.", n
+           call backtrace()
+           stop
+         end if
+      end do
+
+   end subroutine ReadObjectArrayN
 end module DataObject_M
