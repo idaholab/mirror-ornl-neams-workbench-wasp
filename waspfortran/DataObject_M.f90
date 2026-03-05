@@ -516,7 +516,6 @@ end subroutine
          !TODO there is a lot massaging left here
 !         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadRealObjectRequired')
                         print *, 0, 'Unknonwn key ', key, "called by ReadRealObjectRequired"
-      call backtrace()
       stop
       end if
    end subroutine ReadRealObjectRequired
@@ -535,7 +534,6 @@ end subroutine
          retvalue = object%to_int(key)
       else
         print *, 7, 'Could not find an array by the name ', key, " called by ReadIntegerObjectRequired"
-      call backtrace()
       stop
       end if
    end subroutine ReadIntegerObjectRequired
@@ -556,7 +554,6 @@ end subroutine
          !TODO there is a lot massaging left here
 !         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadBoolObjectRequired')
                         print *, 7, 'Could not find an array by the name ', key, "called by ReadBoolObjectRequired"
-      call backtrace()
       stop
       end if
    end subroutine ReadBoolObjectRequired
@@ -580,7 +577,6 @@ end subroutine
          !TODO there is a lot massaging left here
 !         call error(0, 'Unknown key '//trim(adjustl(key)), calledBy='ReadStringObjectRequired')
                         print *, 7, 'Could not find an array by the name ', key, "called by ReadStringObjectRequired"
-      call backtrace()
       stop
       end if
    end subroutine ReadStringObjectRequired
@@ -804,7 +800,6 @@ end subroutine
       else
 !         call error(7, 'Could not find an array by the name '//key, & & calledBy='ReadIntegerArrayObject')
                         print *, 7, 'Could not find an array by the name ', key, "called by ReadIntegerArrayObject"
-      call backtrace()
       stop
       end if
    end subroutine ReadObjectArrayObjectN
@@ -828,7 +823,6 @@ end subroutine
          else
            print *, 7, 'Too many entries to load in the given array'
            print*, "The number of elements : ", r, " plus ", array%size(), " is more than the space allocated.", n
-           call backtrace()
            stop
          end if
       end do
