@@ -194,6 +194,7 @@ contains
    subroutine testSpecFileProvenance()
       implicit none
       type(DefaultTOMLInterpreter) :: interp
+      type(Diagnostic) :: diag
       type(DataObject) :: root_object, outer_object, inner_object
       type(DataArray) :: prodcuts_object
       type(Value) :: v
@@ -201,7 +202,8 @@ contains
       integer(c_int) :: tst_int, ref_int
       real(c_double) :: tst_double, ref_double
       logical(c_bool) :: tst_bool, ref_bool
-      character(len=18) :: tst_str, ref_str
+      character(len=18) :: tst_str, ref_str 
+      character(len=128) :: diag_str
       type(TOMLNodeView) :: node
 
       ! Wrapped types need to be initialized to allocate space for the pointers under the covers
@@ -306,6 +308,21 @@ contains
       else
          print *, "Success! Correctly identified real value data provenance"
       end if
+
+      call interp%error_diagnostic(diag, v, "the value is too correct!")
+      if (.not.C_ASSOCIATED(diag%instance_ptr)) then
+         print *, "Failed to produce and associate a new error diagnostic!"
+         stop 1
+      else
+         print *, "Successfully produced and associated an error diagnostic"
+      end if
+      call diag%message(diag_str)
+      
+      if ("the value is too correct!" /= trim(diag_str)) then
+         print *, "Failed to produce expected error diagnostic! Found the following instead "//trim(diag_str)
+         stop 1
+      endif
+      
 
       ! int
       tst_int = root_object%to_int("answer")
