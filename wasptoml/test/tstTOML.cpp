@@ -845,7 +845,7 @@ exp_float = 5e+22
     DataObject obj = *interpreter.object();
     Value val = obj["answer"];
     NodeView node = interpreter.get_node(val);
-    #
+    //
     ASSERT_EQ(4,node.line());
     ASSERT_EQ(10,node.column());
     val = obj["exp_float"];
@@ -854,3 +854,34 @@ exp_float = 5e+22
     ASSERT_EQ(13,node.column());
 }
 
+
+TEST(TOMLInterpreter, val2provenanceDiagnostic)
+{
+    std::stringstream input;
+    input << R"INPUT(
+# testing the provenance of a diagnostics 
+# associated with this parameter
+answer = 42
+)INPUT";
+    std::stringstream        error;
+    DefaultTOMLInterpreter interpreter(error);
+    interpreter.stream_name() = "problem.toml";
+    ASSERT_TRUE(interpreter.parse(input));
+    TOMLNodeView  root_view = interpreter.root();
+    ASSERT_FALSE(root_view.is_null());
+    EXPECT_TRUE(interpreter.generate_object());
+    DataObject obj = *interpreter.object();
+    Value val = obj["answer"];
+    NodeView node = interpreter.get_node(val);
+    
+    ASSERT_EQ(4,node.line());
+    ASSERT_EQ(10,node.column());
+
+    Diagnostic& errorDiagnostic = interpreter.error_diagnostic(val, "object is too correct");
+    EXPECT_EQ("problem.toml:4.10: object is too correct\n", errorDiagnostic.str());
+    EXPECT_EQ(1, interpreter.error_diagnostics().size());
+    EXPECT_EQ("object is too correct", errorDiagnostic.message());
+    EXPECT_EQ(4, errorDiagnostic.start_line());
+    EXPECT_EQ(10, errorDiagnostic.start_column());
+
+}

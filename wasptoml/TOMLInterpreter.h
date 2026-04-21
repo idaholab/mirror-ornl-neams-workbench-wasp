@@ -94,6 +94,15 @@ class WASP_PUBLIC TOMLInterpreter : public Interpreter<S>
     TOMLInterpreter* document_parent() const {return m_parent;}
 
     /**
+     * @brief create an error diagnostic for the given Value
+     * @param v the Value from which provenance is obtained
+     * @param msg the associated error message
+     * @return Diagnostic the newly created diagnostic
+     */
+    Diagnostic& error_diagnostic(const Value& v, const std::string& msg);
+
+
+    /**
      * @brief parse parser the given input stream
      * @param input the stream of the input data
      * @param startLine the first line of the input stream

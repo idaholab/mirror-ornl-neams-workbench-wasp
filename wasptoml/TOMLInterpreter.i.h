@@ -46,6 +46,23 @@ TOMLInterpreter<S>* TOMLInterpreter<S>::create_nested_interpreter(Interpreter<S>
 }
 
 template<class S>
+Diagnostic& TOMLInterpreter<S>::error_diagnostic(const Value& v, const std::string& msg)
+{
+    int line = 1;
+    int col = 1;
+    auto n = get_node(v);
+    if (!n.is_null())
+    {
+        line = n.line();
+        col = n.column();
+    }
+    AbstractInterpreter::error_diagnostic() << position(&Interpreter<S>::stream_name(), line, col)
+                           << ": " << msg
+                           << std::endl;
+    return AbstractInterpreter::error_diagnostics().back();
+}
+
+template<class S>
 bool TOMLInterpreter<S>::parse(std::istream& in,
                                  std::size_t   startLine,
                                  std::size_t   startColumn)
