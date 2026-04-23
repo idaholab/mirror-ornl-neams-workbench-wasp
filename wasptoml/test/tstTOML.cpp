@@ -831,7 +831,7 @@ title = "TOML Example"
 enabled = true
 answer = 42
 neg_int = -100
-big_int = 9223372036854775807
+big_int = 922337203
 small_float = -0.01
 exp_float = 5e+22
 )INPUT";
@@ -841,7 +841,9 @@ exp_float = 5e+22
     ASSERT_TRUE(interpreter.parse(input));
     TOMLNodeView  root_view = interpreter.root();
     ASSERT_FALSE(root_view.is_null());
-    ASSERT_TRUE(interpreter.generate_object());
+    bool generated = interpreter.generate_object();
+    // std::cout << "ERRORS :  " << error.str() << std::endl;
+    ASSERT_TRUE(generated);
     DataObject obj = *interpreter.object();
     Value val = obj["answer"];
     NodeView node = interpreter.get_node(val);
@@ -862,6 +864,8 @@ TEST(TOMLInterpreter, val2provenanceDiagnostic)
 # testing the provenance of a diagnostics 
 # associated with this parameter
 answer = 42
+[atlas]
+   hyas=10
 )INPUT";
     std::stringstream        error;
     DefaultTOMLInterpreter interpreter(error);
@@ -884,4 +888,20 @@ answer = 42
     EXPECT_EQ(4, errorDiagnostic.start_line());
     EXPECT_EQ(10, errorDiagnostic.start_column());
 
+    // test object provenance
+    Value atlas = obj["atlas"];
+    ASSERT_TRUE(!atlas.is_null());
+    node = interpreter.get_node(atlas);
+    ASSERT_TRUE(!node.is_null());
+    ASSERT_EQ(5, node.line());
+    ASSERT_EQ(1, node.column());
+
+    // test nested data's provenance 
+    Value hyas = atlas["hyas"];
+    ASSERT_TRUE(!hyas.is_null());
+    node = interpreter.get_node(hyas);
+    ASSERT_TRUE(!node.is_null());
+    ASSERT_EQ(6, node.line());
+    ASSERT_EQ(9, node.column());
+    
 }

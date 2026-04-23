@@ -132,14 +132,17 @@ bool TOMLInterpreter<S>::build_array(DataArray& array, const NodeView& parent)
         switch(type){            
             case wasp::OBJECT: // object/table ({...})
                 array.push_back(DataObject());
-                success &= build_object(array.back().as_object(), node);    
+                assignProvenance(array.back(), node);
+                success &= build_object(array.back().as_object(), node);
                 break;
             case wasp::ARRAY: // array ([...])
                 array.push_back(DataArray());
+                assignProvenance(array.back(), node);
                 success &= build_array(array.back().as_array(), node);
                 break;
             case wasp::VALUE: // real, string, boolean
                 array.push_back(Value());
+                assignProvenance(array.back(), node);
                 success &= assign_value(array.back(), node);
                 break;
         }
@@ -175,12 +178,14 @@ bool TOMLInterpreter<S>::build_object(DataObject& object, const NodeView& parent
                 {
                     object[name] = DataObject();
                     // objects children are flat under the keyed-value, pass node
+                    assignProvenance(object[name], node);
                     success &= build_object(object[name].as_object(), node);
                 }
                 else if (last_type == wasp::RBRACKET)
                 {
                     object[name] = DataArray();
                     // array children are flat under the keyed-value, pass node
+                    assignProvenance(object[name], node);
                     success &= build_array(object[name].as_array(), node);
                 }
                 else{
@@ -197,7 +202,8 @@ bool TOMLInterpreter<S>::build_object(DataObject& object, const NodeView& parent
                     success &= false; continue;
                 }
                 else{
-                    object[name] = DataObject();                    
+                    object[name] = DataObject();
+                    assignProvenance(object[name], node);
                 }
                 success &= build_object(object[name].as_object(), node);
                 break;
@@ -212,9 +218,11 @@ bool TOMLInterpreter<S>::build_object(DataObject& object, const NodeView& parent
                 else if (!object.contains(name)){
                     // Instance an object in the named array
                     object[name] = DataArray();
+                    assignProvenance(object[name], node);
                 }
                 object[name].as_array().push_back(DataObject());
                 wasp_check(object.contains(name) && object[name].is_array() && !object[name].as_array().empty() && object[name].as_array().back().is_object());
+                assignProvenance(object[name].as_array().back(), node);
                 success &= build_object(object[name].as_array().back().as_object(), node);
                 break;
             case wasp::IDENTIFIER: // x.y.z = abc or [x.y.z], or [[x.y.z]] (z is inline table, object, or array, but x,y need to be determined)
@@ -226,11 +234,13 @@ bool TOMLInterpreter<S>::build_object(DataObject& object, const NodeView& parent
                         wasp_check(object[name].as_array().back().is_object());
                         // if already defined as an array, obtain the last array entry
                         // and continue building it given the new node
+                        assignProvenance(object[name].as_array().back(), node);
                         success &= build_object(object[name].as_array().back().as_object(), node);
                     }
                     else if (object[name].is_object())
                     {
                         // recurse into the identifier hierarchy
+                        assignProvenance(object[name], node);
                         success &= build_object(object[name].as_object(), node);    
                     }
                     else // attempting to redefine obj[name]
@@ -239,14 +249,13 @@ bool TOMLInterpreter<S>::build_object(DataObject& object, const NodeView& parent
                            << ": " << name << " is already defined!" << std::endl;
                         success &= false; continue;
                     }
-                    
                 }
                 else // if we have not seen this component, create an object, and recurse into the identifier hierarchy
                 {
                     object[name] = DataObject();
+                    assignProvenance(object[name], node);
                     success &= build_object(object[name].as_object(), node);
                 }
-
         }
     }
     return success;
