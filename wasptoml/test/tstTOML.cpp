@@ -351,8 +351,10 @@ name = "bob"
     bool generated = interpreter.generate_object();
     std::cout << interpreter.error_diagnostics();
     ASSERT_TRUE(generated);
+
+    auto& object = *interpreter.object();
     std::stringstream actual_json;
-    interpreter.object()->format_json(actual_json);
+    object.format_json(actual_json);
     std::stringstream expected_json;
     expected_json <<
         R"INPUT({
@@ -453,6 +455,37 @@ name = "bob"
   }
 })INPUT";
     ASSERT_EQ(expected_json.str(), actual_json.str());
+
+    //
+    // test provenance
+    //
+
+    // test top level array 
+    ASSERT_TRUE(object.has_array("products"));
+    Value table = object["products"]; 
+    ASSERT_TRUE(!table.is_null());
+    NodeView tableNode = interpreter.get_node(table);
+    ASSERT_TRUE(!tableNode.is_null());
+    EXPECT_EQ(32, tableNode.line());
+    EXPECT_EQ(1, tableNode.column());
+
+    // test nested object value - get last products' last  points' z 
+    Value z = table.as_array().back()["points"].as_array().back()["z"];
+    ASSERT_TRUE(!z.is_null());
+    NodeView znode = interpreter.get_node(z); 
+    ASSERT_TRUE(!znode.is_null());
+    ASSERT_EQ(44, znode.line());
+    ASSERT_EQ(32, znode.column());
+
+    // test nested array
+    ASSERT_TRUE(object.has_array("nested_mixed_array"));
+
+    Value na = object["nested_mixed_array"].as_array().back();
+    ASSERT_TRUE(!na.is_null());
+    NodeView nanode = interpreter.get_node(na);
+    ASSERT_TRUE(!nanode.is_null());
+    ASSERT_EQ(22, nanode.line());
+    ASSERT_EQ(34, nanode.column());
 }
 
 TEST(TOMLInterpreter, duplicate_key_error)
