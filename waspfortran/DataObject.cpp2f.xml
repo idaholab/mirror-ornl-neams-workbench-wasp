@@ -108,6 +108,9 @@
             <param name="index" pass="no" type="int" offset="-1"/>
         </method>
 
+        <method name="get_value" return_type="Value*" cname="operator[]" ctype="&amp;">
+            <param name="index"  pass="yes" type="int" offset="-1" />
+        </method>
         <method name="get_object" return_type="DataObject*" cname="operator[](*index).to_object">
             <param name="index" pass="no" type="int" offset="-1" />
         </method>
