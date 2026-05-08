@@ -983,86 +983,99 @@ namespace wasp {
 #line 984 "TOMLParser.cpp"
     break;
 
+  case 21: // decl: "string"
+#line 339 "TOML.bison"
+    {
+        auto token_index = ((yystack_[0].value.token_index));
+        std::string quote_less_data = interpreter.token_data(token_index);
+        quote_less_data = wasp::strip_quotes(quote_less_data);
+        (yylhs.value.node_index) = interpreter.push_leaf(wasp::DECL
+                                   ,"decl"
+                                   ,token_index);
+    }
+#line 986 "TOMLParser.cpp"
+    break;
+
   case 22: // key: decl
-#line 346 "TOML.bison"
+#line 348 "TOML.bison"
         {
             (yylhs.value.node_indices) = new std::vector<size_t>();
             (yylhs.value.node_indices)->push_back((yystack_[0].value.node_index));
         }
-#line 993 "TOMLParser.cpp"
+#line 995 "TOMLParser.cpp"
     break;
 
   case 23: // key: decl separator key
-#line 351 "TOML.bison"
+#line 353 "TOML.bison"
         {
             (yylhs.value.node_indices) = (yystack_[0].value.node_indices);            
             (yylhs.value.node_indices)->insert((yylhs.value.node_indices)->begin(), (yystack_[1].value.node_index));
             (yylhs.value.node_indices)->insert((yylhs.value.node_indices)->begin(), (yystack_[2].value.node_index));
         }
-#line 1003 "TOMLParser.cpp"
+#line 1005 "TOMLParser.cpp"
     break;
 
   case 24: // declaration: key assign
-#line 357 "TOML.bison"
+#line 359 "TOML.bison"
         {
             (yylhs.value.node_indices) = (yystack_[1].value.node_indices); 
             (yylhs.value.node_indices)->push_back((yystack_[0].value.node_index));
         }
-#line 1012 "TOMLParser.cpp"
+#line 1014 "TOMLParser.cpp"
     break;
 
   case 25: // PRIMITIVE: "string"
-#line 363 "TOML.bison"
+#line 365 "TOML.bison"
             { (yylhs.value.token_index) = (yystack_[0].value.token_index); }
-#line 1018 "TOMLParser.cpp"
+#line 1020 "TOMLParser.cpp"
     break;
 
   case 26: // PRIMITIVE: "integer"
-#line 363 "TOML.bison"
+#line 365 "TOML.bison"
                      { (yylhs.value.token_index) = (yystack_[0].value.token_index); }
-#line 1024 "TOMLParser.cpp"
+#line 1026 "TOMLParser.cpp"
     break;
 
   case 27: // PRIMITIVE: "real"
-#line 363 "TOML.bison"
+#line 365 "TOML.bison"
                                { (yylhs.value.token_index) = (yystack_[0].value.token_index); }
-#line 1030 "TOMLParser.cpp"
+#line 1032 "TOMLParser.cpp"
     break;
 
   case 28: // PRIMITIVE: "false"
-#line 363 "TOML.bison"
+#line 365 "TOML.bison"
                                       { (yylhs.value.token_index) = (yystack_[0].value.token_index); }
-#line 1036 "TOMLParser.cpp"
+#line 1038 "TOMLParser.cpp"
     break;
 
   case 29: // PRIMITIVE: "true"
-#line 363 "TOML.bison"
+#line 365 "TOML.bison"
                                                     { (yylhs.value.token_index) = (yystack_[0].value.token_index); }
-#line 1042 "TOMLParser.cpp"
+#line 1044 "TOMLParser.cpp"
     break;
 
   case 30: // primitive: PRIMITIVE
-#line 366 "TOML.bison"
+#line 368 "TOML.bison"
 {
     size_t token_index = ((yystack_[0].value.token_index));
     (yylhs.value.node_index) = interpreter.push_leaf(wasp::VALUE,"value"
                      ,token_index);
 }
-#line 1052 "TOMLParser.cpp"
+#line 1054 "TOMLParser.cpp"
     break;
 
   case 31: // keyed_primitive: declaration primitive
-#line 372 "TOML.bison"
+#line 374 "TOML.bison"
     {
         (yystack_[1].value.node_indices)->push_back((yystack_[0].value.node_index));
         (yylhs.value.node_index) = push_declared_type(interpreter, *(yystack_[1].value.node_indices), wasp::KEYED_VALUE);
         delete (yystack_[1].value.node_indices);
     }
-#line 1062 "TOMLParser.cpp"
+#line 1064 "TOMLParser.cpp"
     break;
 
   case 32: // keyed_object: declaration object
-#line 378 "TOML.bison"
+#line 380 "TOML.bison"
     {
         for( size_t i = 0; i < (yystack_[0].value.node_indices)->size(); ++i )
         {
@@ -1072,11 +1085,11 @@ namespace wasp {
         delete (yystack_[1].value.node_indices);
         delete (yystack_[0].value.node_indices);
     }
-#line 1076 "TOMLParser.cpp"
+#line 1078 "TOMLParser.cpp"
     break;
 
   case 33: // keyed_array: declaration array
-#line 388 "TOML.bison"
+#line 390 "TOML.bison"
     {
         for( size_t i = 0; i < (yystack_[0].value.node_indices)->size(); ++i )
         {
@@ -1086,11 +1099,11 @@ namespace wasp {
         delete (yystack_[1].value.node_indices);
         delete (yystack_[0].value.node_indices);
     }
-#line 1090 "TOMLParser.cpp"
+#line 1092 "TOMLParser.cpp"
     break;
 
   case 34: // array_members: object
-#line 398 "TOML.bison"
+#line 400 "TOML.bison"
         {
             (yylhs.value.node_indices) = new std::vector<size_t>();
             size_t obj_i = interpreter.push_parent(wasp::OBJECT
@@ -1099,11 +1112,11 @@ namespace wasp {
             (yylhs.value.node_indices)->push_back(obj_i);
             delete (yystack_[0].value.node_indices);
         }
-#line 1103 "TOMLParser.cpp"
+#line 1105 "TOMLParser.cpp"
     break;
 
   case 35: // array_members: array_members comma object
-#line 407 "TOML.bison"
+#line 409 "TOML.bison"
         {
             (yylhs.value.node_indices) = (yystack_[2].value.node_indices);
             (yylhs.value.node_indices)->push_back((yystack_[1].value.node_index));
@@ -1113,11 +1126,11 @@ namespace wasp {
             (yylhs.value.node_indices)->push_back(obj_i);
             delete (yystack_[0].value.node_indices);
         }
-#line 1117 "TOMLParser.cpp"
+#line 1119 "TOMLParser.cpp"
     break;
 
   case 36: // array_members: array
-#line 417 "TOML.bison"
+#line 419 "TOML.bison"
         {
             (yylhs.value.node_indices) = new std::vector<size_t>();
             size_t arr_i = interpreter.push_parent(wasp::ARRAY
@@ -1126,11 +1139,11 @@ namespace wasp {
             (yylhs.value.node_indices)->push_back(arr_i);
             delete (yystack_[0].value.node_indices);
         }
-#line 1130 "TOMLParser.cpp"
+#line 1132 "TOMLParser.cpp"
     break;
 
   case 37: // array_members: array_members comma array
-#line 426 "TOML.bison"
+#line 428 "TOML.bison"
         {
             (yylhs.value.node_indices) = (yystack_[2].value.node_indices);
             (yylhs.value.node_indices)->push_back((yystack_[1].value.node_index));
@@ -1140,87 +1153,87 @@ namespace wasp {
             (yylhs.value.node_indices)->push_back(arr_i);
             delete (yystack_[0].value.node_indices);
         }
-#line 1144 "TOMLParser.cpp"
+#line 1146 "TOMLParser.cpp"
     break;
 
   case 38: // array_members: primitive
-#line 436 "TOML.bison"
+#line 438 "TOML.bison"
         {
             (yylhs.value.node_indices) = new std::vector<size_t>();
             (yylhs.value.node_indices)->push_back((yystack_[0].value.node_index));
         }
-#line 1153 "TOMLParser.cpp"
+#line 1155 "TOMLParser.cpp"
     break;
 
   case 39: // array_members: array_members comma primitive
-#line 441 "TOML.bison"
+#line 443 "TOML.bison"
         {
             (yylhs.value.node_indices) = (yystack_[2].value.node_indices);
             (yylhs.value.node_indices)->push_back((yystack_[1].value.node_index));
             (yylhs.value.node_indices)->push_back((yystack_[0].value.node_index));
         }
-#line 1163 "TOMLParser.cpp"
+#line 1165 "TOMLParser.cpp"
     break;
 
   case 40: // object_members: keyed_object
-#line 447 "TOML.bison"
+#line 449 "TOML.bison"
         {
             (yylhs.value.node_indices) = new std::vector<size_t>();
             (yylhs.value.node_indices)->push_back((yystack_[0].value.node_index));
         }
-#line 1172 "TOMLParser.cpp"
+#line 1174 "TOMLParser.cpp"
     break;
 
   case 41: // object_members: object_members comma keyed_object
-#line 452 "TOML.bison"
+#line 454 "TOML.bison"
         {
             (yylhs.value.node_indices) = (yystack_[2].value.node_indices);
             (yylhs.value.node_indices)->push_back((yystack_[1].value.node_index));
             (yylhs.value.node_indices)->push_back((yystack_[0].value.node_index));
         }
-#line 1182 "TOMLParser.cpp"
+#line 1184 "TOMLParser.cpp"
     break;
 
   case 42: // object_members: keyed_array
-#line 458 "TOML.bison"
+#line 460 "TOML.bison"
         {
             (yylhs.value.node_indices) = new std::vector<size_t>();
             (yylhs.value.node_indices)->push_back((yystack_[0].value.node_index));
         }
-#line 1191 "TOMLParser.cpp"
+#line 1193 "TOMLParser.cpp"
     break;
 
   case 43: // object_members: object_members comma keyed_array
-#line 463 "TOML.bison"
+#line 465 "TOML.bison"
         {
             (yylhs.value.node_indices) = (yystack_[2].value.node_indices);
             (yylhs.value.node_indices)->push_back((yystack_[1].value.node_index));
             (yylhs.value.node_indices)->push_back((yystack_[0].value.node_index));
         }
-#line 1201 "TOMLParser.cpp"
+#line 1203 "TOMLParser.cpp"
     break;
 
   case 44: // object_members: keyed_primitive
-#line 469 "TOML.bison"
+#line 471 "TOML.bison"
         {
             (yylhs.value.node_indices) = new std::vector<size_t>();
             (yylhs.value.node_indices)->push_back((yystack_[0].value.node_index));
         }
-#line 1210 "TOMLParser.cpp"
+#line 1212 "TOMLParser.cpp"
     break;
 
   case 45: // object_members: object_members comma keyed_primitive
-#line 474 "TOML.bison"
+#line 476 "TOML.bison"
         {
             (yylhs.value.node_indices) = (yystack_[2].value.node_indices);
             (yylhs.value.node_indices)->push_back((yystack_[1].value.node_index));
             (yylhs.value.node_indices)->push_back((yystack_[0].value.node_index));
         }
-#line 1220 "TOMLParser.cpp"
+#line 1222 "TOMLParser.cpp"
     break;
 
   case 46: // table: lbracket key rbracket
-#line 482 "TOML.bison"
+#line 484 "TOML.bison"
     {
         // Check for prior staged table that may need to be committed.
         while (interpreter.staged_count() > 1)
@@ -1234,11 +1247,11 @@ namespace wasp {
         (yylhs.value.node_index) = push_staged_declared_type(interpreter, *(yystack_[1].value.node_indices), wasp::TABLE);
         delete (yystack_[1].value.node_indices);
     }
-#line 1238 "TOMLParser.cpp"
+#line 1240 "TOMLParser.cpp"
     break;
 
   case 47: // array_table: dlbracket key drbracket
-#line 498 "TOML.bison"
+#line 500 "TOML.bison"
     {
         // Check for prior staged table that may need to be committed.
         while (interpreter.staged_count() > 1)
@@ -1252,104 +1265,104 @@ namespace wasp {
         (yylhs.value.node_index) = push_staged_declared_type(interpreter, *(yystack_[1].value.node_indices), wasp::ARRAY_TABLE);
         delete (yystack_[1].value.node_indices);
     }
-#line 1256 "TOMLParser.cpp"
+#line 1258 "TOMLParser.cpp"
     break;
 
   case 49: // start: start comment
-#line 512 "TOML.bison"
+#line 514 "TOML.bison"
                        {
             interpreter.push_staged_child((yystack_[0].value.node_index));
         }
-#line 1264 "TOMLParser.cpp"
+#line 1266 "TOMLParser.cpp"
     break;
 
   case 50: // start: start keyed_primitive
-#line 515 "TOML.bison"
+#line 517 "TOML.bison"
                                {
             interpreter.push_staged_child((yystack_[0].value.node_index));
         }
-#line 1272 "TOMLParser.cpp"
+#line 1274 "TOMLParser.cpp"
     break;
 
   case 51: // start: start keyed_primitive error
-#line 518 "TOML.bison"
+#line 520 "TOML.bison"
                                      {
             interpreter.push_staged_child((yystack_[1].value.node_index));
             interpreter.set_failed(true);
         }
-#line 1281 "TOMLParser.cpp"
+#line 1283 "TOMLParser.cpp"
     break;
 
   case 52: // start: start keyed_object
-#line 522 "TOML.bison"
+#line 524 "TOML.bison"
                             {
             interpreter.push_staged_child((yystack_[0].value.node_index));
         }
-#line 1289 "TOMLParser.cpp"
+#line 1291 "TOMLParser.cpp"
     break;
 
   case 53: // start: start keyed_object error
-#line 525 "TOML.bison"
+#line 527 "TOML.bison"
                                   {
             interpreter.push_staged_child((yystack_[1].value.node_index));
             interpreter.set_failed(true);
         }
-#line 1298 "TOMLParser.cpp"
+#line 1300 "TOMLParser.cpp"
     break;
 
   case 54: // start: start keyed_array
-#line 529 "TOML.bison"
+#line 531 "TOML.bison"
                            {
             interpreter.push_staged_child((yystack_[0].value.node_index));
         }
-#line 1306 "TOMLParser.cpp"
+#line 1308 "TOMLParser.cpp"
     break;
 
   case 55: // start: start keyed_array error
-#line 532 "TOML.bison"
+#line 534 "TOML.bison"
                                  {
             interpreter.push_staged_child((yystack_[1].value.node_index));
             interpreter.set_failed(true);
         }
-#line 1315 "TOMLParser.cpp"
+#line 1317 "TOMLParser.cpp"
     break;
 
   case 56: // start: start table
-#line 536 "TOML.bison"
+#line 538 "TOML.bison"
                      {
             // node staging occurs for this rule
         }
-#line 1323 "TOMLParser.cpp"
+#line 1325 "TOMLParser.cpp"
     break;
 
   case 57: // start: start table error
-#line 539 "TOML.bison"
+#line 541 "TOML.bison"
                            {
             // node staging occurs for this rule
             interpreter.set_failed(true);
         }
-#line 1332 "TOMLParser.cpp"
+#line 1334 "TOMLParser.cpp"
     break;
 
   case 58: // start: start array_table
-#line 543 "TOML.bison"
+#line 545 "TOML.bison"
                            {
             // node staging occurs for this rule
         }
-#line 1340 "TOMLParser.cpp"
+#line 1342 "TOMLParser.cpp"
     break;
 
   case 59: // start: start array_table error
-#line 546 "TOML.bison"
+#line 548 "TOML.bison"
                                  {
             // node staging occurs for this rule
             interpreter.set_failed(true);
         }
-#line 1349 "TOMLParser.cpp"
+#line 1351 "TOMLParser.cpp"
     break;
 
 
-#line 1353 "TOMLParser.cpp"
+#line 1355 "TOMLParser.cpp"
 
             default:
               break;
@@ -1701,96 +1714,96 @@ namespace wasp {
   }
 
 
-  const signed char TOMLParser::yypact_ninf_ = -36;
+  const signed char TOMLParser::yypact_ninf_ = -33;
 
   const signed char TOMLParser::yytable_ninf_ = -59;
 
   const signed char
   TOMLParser::yypact_[] =
   {
-     -36,    62,   -36,   -36,   -36,   -36,   -36,   -16,   -16,   -36,
-      -8,     0,    90,     9,    12,    41,    44,    52,    14,    10,
-     -36,   -16,   -36,   -36,   -36,   -36,   -36,   -36,   -36,   -36,
-      70,    11,   -36,   -36,   -36,   -36,   -36,   -36,   -36,   -36,
-     -36,   -36,   -36,   -36,   -36,   -36,   -36,   -36,   -36,   -36,
-     -36,    74,   -36,   -36,   -36,   -36,   -36,   -36,   105,   -36,
-     -36,   -36,    84,   -36,   -36,   -16,   -36,   -36,   -36,   -36,
-     -36,   -36,   -36
+     -33,    67,   -33,   -33,   -33,   -33,   -33,   -33,    33,    33,
+     -33,     5,    27,    94,     8,    11,    40,    43,    64,    13,
+      17,   -33,    33,   -33,   -33,   -33,   -33,   -33,   -33,   -33,
+     -33,    88,     4,   -33,   -33,   -33,   -33,   -33,   -33,   -33,
+     -33,   -33,   -33,   -33,   -33,   -33,   -33,   -33,   -33,   -33,
+     -33,   -33,    70,   -33,   -33,   -33,   -33,   -33,   -33,    10,
+     -33,   -33,   -33,    94,   -33,   -33,    33,   -33,   -33,   -33,
+     -33,   -33,   -33
   };
 
   const signed char
   TOMLParser::yydefact_[] =
   {
-      48,     0,     1,     3,     7,    21,    11,     0,     0,    49,
-      22,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-      10,     0,     2,    24,     5,    29,    28,    27,    26,    25,
-       0,     0,    33,    32,    30,    31,    51,    53,    55,    57,
-      59,     4,    46,     8,    47,    23,    13,    12,    36,    34,
-      38,     0,    18,     6,    17,    44,    40,    42,     0,    14,
-       9,    15,     0,    19,    20,     0,    16,    37,    35,    39,
+      48,     0,     1,     3,     7,    21,    20,    11,     0,     0,
+      49,    22,     0,     0,     0,     0,     0,     0,     0,     0,
+       0,    10,     0,     2,    24,     5,    29,    28,    27,    26,
+      25,     0,     0,    33,    32,    30,    31,    51,    53,    55,
+      57,    59,     4,    46,     8,    47,    23,    13,    12,    36,
+      34,    38,     0,    17,     6,    16,    44,    40,    42,     0,
+      14,     9,    15,     0,    18,    19,     0,    37,    35,    39,
       45,    41,    43
   };
 
   const signed char
   TOMLParser::yypgoto_[] =
   {
-     -36,   -36,    21,   -25,   -36,   -35,   -36,   -36,   -34,   -36,
-     -36,   -24,   -23,   -36,    47,   -36,   -36,   -22,   -31,   -30,
-     -29,   -36,   -36,   -36,   -36,   -36
+     -33,   -33,    48,   -28,   -33,    -6,   -33,   -33,    -5,   -33,
+     -33,   -26,   -25,   -33,    24,   -33,   -33,   -24,   -32,   -31,
+     -30,   -33,   -33,   -33,   -33,   -33
   };
 
   const signed char
   TOMLParser::yydefgoto_[] =
   {
-       0,    23,    30,    42,    31,    54,     8,    44,    62,    21,
-       9,    32,    33,    10,    11,    12,    34,    35,    13,    14,
-      15,    51,    58,    16,    17,     1
+       0,    24,    31,    43,    32,    55,     9,    45,    63,    22,
+      10,    33,    34,    11,    12,    13,    35,    36,    14,    15,
+      16,    52,    59,    17,    18,     1
   };
 
   const signed char
   TOMLParser::yytable_[] =
   {
-      55,    56,    57,     5,    20,    47,    48,    49,    50,   -50,
-      36,    52,   -52,    37,   -50,    22,   -50,   -52,    43,   -52,
-      41,    53,     7,    64,    65,     0,    61,     0,   -50,   -50,
-       5,   -52,   -52,     0,    70,    71,    72,    66,    67,    68,
-      69,   -54,    38,     0,   -56,    39,   -54,     0,   -54,   -56,
-       0,   -56,   -58,    40,    18,    19,     0,   -58,     0,   -58,
-     -54,   -54,     2,   -56,   -56,     0,     0,     3,    45,     4,
-      46,   -58,   -58,     0,    59,     3,    41,     0,     0,    24,
-      41,     5,     6,    25,    26,    60,    27,    28,    29,     3,
-      41,     0,     0,    24,     0,     3,     0,    25,    26,    24,
-      27,    28,    29,    25,    26,    63,    27,    28,    29,     0,
-       0,     0,     0,     0,     0,    53,    60
+      56,    57,    58,    48,    53,    49,    50,    51,   -50,    37,
+      64,   -52,    38,   -50,    54,   -50,   -52,    21,   -52,    42,
+      54,    61,     5,     6,    62,    44,   -50,   -50,   -50,   -52,
+     -52,   -52,    19,    20,    70,    71,    72,    67,    68,    69,
+     -54,    39,    23,   -56,    40,   -54,    46,   -54,   -56,     8,
+     -56,     5,     6,    65,    66,     0,     0,     0,   -54,   -54,
+     -54,   -56,   -56,   -56,   -58,    41,     0,     2,     0,   -58,
+      60,   -58,     3,     0,     4,     0,    42,     0,     0,     0,
+       0,    61,   -58,   -58,   -58,     5,     6,     7,    47,     0,
+       0,     0,     0,     3,    42,     0,     0,    25,     0,     3,
+       0,    26,    27,    25,    28,    29,    30,    26,    27,     0,
+      28,    29,    30
   };
 
   const signed char
   TOMLParser::yycheck_[] =
   {
-      31,    31,    31,    19,    12,    30,    30,    30,    30,     0,
-       1,     0,     0,     1,     5,    15,     7,     5,     8,     7,
-       6,    10,     1,    58,    58,    -1,    51,    -1,    19,    20,
-      19,    19,    20,    -1,    65,    65,    65,    62,    62,    62,
-      62,     0,     1,    -1,     0,     1,     5,    -1,     7,     5,
-      -1,     7,     0,     1,     7,     8,    -1,     5,    -1,     7,
-      19,    20,     0,    19,    20,    -1,    -1,     5,    21,     7,
-       0,    19,    20,    -1,     0,     5,     6,    -1,    -1,     9,
-       6,    19,    20,    13,    14,    11,    16,    17,    18,     5,
-       6,    -1,    -1,     9,    -1,     5,    -1,    13,    14,     9,
-      16,    17,    18,    13,    14,     0,    16,    17,    18,    -1,
-      -1,    -1,    -1,    -1,    -1,    10,    11
+      32,    32,    32,    31,     0,    31,    31,    31,     0,     1,
+       0,     0,     1,     5,    10,     7,     5,    12,     7,     6,
+      10,    11,    18,    19,    52,     8,    18,    19,    20,    18,
+      19,    20,     8,     9,    66,    66,    66,    63,    63,    63,
+       0,     1,    15,     0,     1,     5,    22,     7,     5,     1,
+       7,    18,    19,    59,    59,    -1,    -1,    -1,    18,    19,
+      20,    18,    19,    20,     0,     1,    -1,     0,    -1,     5,
+       0,     7,     5,    -1,     7,    -1,     6,    -1,    -1,    -1,
+      -1,    11,    18,    19,    20,    18,    19,    20,     0,    -1,
+      -1,    -1,    -1,     5,     6,    -1,    -1,     9,    -1,     5,
+      -1,    13,    14,     9,    16,    17,    18,    13,    14,    -1,
+      16,    17,    18
   };
 
   const signed char
   TOMLParser::yystos_[] =
   {
-       0,    46,     0,     5,     7,    19,    20,    23,    27,    31,
-      34,    35,    36,    39,    40,    41,    44,    45,    35,    35,
-      12,    30,    15,    22,     9,    13,    14,    16,    17,    18,
-      23,    25,    32,    33,    37,    38,     1,     1,     1,     1,
-       1,     6,    24,     8,    28,    35,     0,    24,    32,    33,
-      38,    42,     0,    10,    26,    39,    40,    41,    43,     0,
-      11,    24,    29,     0,    26,    29,    24,    32,    33,    38,
+       0,    46,     0,     5,     7,    18,    19,    20,    23,    27,
+      31,    34,    35,    36,    39,    40,    41,    44,    45,    35,
+      35,    12,    30,    15,    22,     9,    13,    14,    16,    17,
+      18,    23,    25,    32,    33,    37,    38,     1,     1,     1,
+       1,     1,     6,    24,     8,    28,    35,     0,    24,    32,
+      33,    38,    42,     0,    10,    26,    39,    40,    41,    43,
+       0,    11,    24,    29,     0,    26,    29,    32,    33,    38,
       39,    40,    41
   };
 
@@ -1798,8 +1811,8 @@ namespace wasp {
   TOMLParser::yyr1_[] =
   {
        0,    21,    22,    23,    24,    25,    26,    27,    28,    29,
-      30,    31,    32,    32,    32,    32,    32,    33,    33,    33,
-      33,    34,    35,    35,    36,    37,    37,    37,    37,    37,
+      30,    31,    32,    32,    32,    32,    33,    33,    33,    33,
+      34,    34,    35,    35,    36,    37,    37,    37,    37,    37,
       38,    39,    40,    41,    42,    42,    42,    42,    42,    42,
       43,    43,    43,    43,    43,    43,    44,    45,    46,    46,
       46,    46,    46,    46,    46,    46,    46,    46,    46,    46
@@ -1809,8 +1822,8 @@ namespace wasp {
   TOMLParser::yyr2_[] =
   {
        0,     2,     1,     1,     1,     1,     1,     1,     1,     1,
-       1,     1,     2,     2,     3,     3,     4,     2,     2,     3,
-       3,     1,     1,     3,     2,     1,     1,     1,     1,     1,
+       1,     1,     2,     2,     3,     3,     2,     2,     3,     3,
+       1,     1,     1,     3,     2,     1,     1,     1,     1,     1,
        1,     2,     2,     2,     1,     3,     1,     3,     1,     3,
        1,     3,     1,     3,     1,     3,     3,     3,     0,     2,
        2,     3,     2,     3,     2,     3,     2,     3,     2,     3
@@ -1841,11 +1854,11 @@ namespace wasp {
   TOMLParser::yyrline_[] =
   {
        0,   205,   205,   212,   218,   224,   230,   236,   242,   249,
-     255,   262,   270,   276,   282,   293,   299,   306,   312,   318,
-     330,   336,   345,   350,   356,   363,   363,   363,   363,   363,
-     365,   371,   377,   387,   397,   406,   416,   425,   435,   440,
-     446,   451,   457,   462,   468,   473,   481,   497,   511,   512,
-     515,   518,   522,   525,   529,   532,   536,   539,   543,   546
+     255,   262,   270,   276,   282,   293,   299,   305,   311,   323,
+     329,   338,   347,   352,   358,   365,   365,   365,   365,   365,
+     367,   373,   379,   389,   399,   408,   418,   427,   437,   442,
+     448,   453,   459,   464,   470,   475,   483,   499,   513,   514,
+     517,   520,   524,   527,   531,   534,   538,   541,   545,   548
   };
 
   void
@@ -1926,9 +1939,9 @@ namespace wasp {
 
 #line 36 "TOML.bison"
 } // wasp
-#line 1930 "TOMLParser.cpp"
+#line 1932 "TOMLParser.cpp"
 
-#line 553 "TOML.bison"
+#line 555 "TOML.bison"
  /*** Additional Code ***/
 namespace wasp{
 void TOMLParser::error(const TOMLParser::location_type& l,

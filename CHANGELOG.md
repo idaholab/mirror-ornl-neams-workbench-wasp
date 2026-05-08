@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+
+### Added 
+- Filler numeric data array interpolator package. See [waspfiller/README.md](waspfiller/README.md).
+
+## [4.4.1] - 11-24-2025
+
+### Fixed
+- LSP base server logic to only register watch files if enabled by derived server
+
+## [4.4.0] - 11-03-2025
+
 ### Added
 - TOML syntax interpreter and list, json, and select utilities. See [wasptoml/README.md](wasptoml/README.md).
 - Ability for downstream servers and clients to add and use custom LSP extensions
@@ -21,6 +32,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - DataArray to_string support
 - Support for multi-line MCNP message blocks
 - Utility that generates Python database classes out of provided SON input schema
+- LSP change watch files capabilities regarding workspaces in servers and clients
+- Interpreter ability to obtain paths of all downstream include files recursively
 
 ### Fixed
 - WASP build error when used as TPL caused by missing waspcore/wasp_bug.h include
@@ -31,6 +44,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - SnippetManager tabstop column offset to no longer include snippet syntax
 - InputDefinition::isValidPath to support absolute paths
 - schema docprint utility support of absolute paths
+- MCNP STRING token pattern to allow for h-h2o.42t, etc.
+- InputDefinition to successfully build if ChildCountEqual rule uses lookup value
+- Missing using of json_unescape_string in JSON parsetree and object interpreter 
+- Missing JSON key character escape in waspobject pack_json and format_json 
 
 ### Changed
 - Minimum version of CMake to 3.20, removing deprecated version incompatibility/error observed with newer CMake
