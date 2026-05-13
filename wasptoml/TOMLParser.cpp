@@ -983,7 +983,6 @@ namespace wasp {
 #line 984 "TOMLParser.cpp"
     break;
 
-  case 21: // decl: "string"
 #line 339 "TOML.bison"
     {
         auto token_index = ((yystack_[0].value.token_index));
