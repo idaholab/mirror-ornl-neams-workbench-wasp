@@ -4,6 +4,8 @@
     <include_relative name="waspcore/Iterator.h"/>
     <include_relative name="waspcore/Object.h"/>
     <type_define name="TOMLNodeIterator" type="wasp::Iterator&lt;wasp::TOMLNodeView, wasp::FilePush&gt;"/>
+    <type_define name="IntVector" type="std::vector&lt;int&gt;"/>
+    <type_define name="RealVector" type="std::vector&lt;double&gt;"/>
     <using_namespace name="wasp"/>
     <class name="TOMLNodeView" >
         <method name="is_named" return_type="bool">
@@ -60,7 +62,14 @@
             <param name="ok" type="bool" ctype="&amp;"/>
         </method>
         <method name="to_string" return_type="string"/>
-
+        <method name="to_int_vector" return_type="size_t" cname="to_vector(*vec, ok)" member="yes">
+            <param name="vec" type="IntVector*" pass="no"/>
+            <param name="ok" type="bool" pass="no"/>
+        </method>
+        <method name="to_real_vector" return_type="size_t" cname="to_vector(*vec, ok)" member="yes">
+            <param name="vec" type="RealVector*" pass="no"/>
+            <param name="ok" type="bool" pass="no"/>
+        </method>
     </class>
     <class name="TOMLNodeIterator">
         <method name="next" />

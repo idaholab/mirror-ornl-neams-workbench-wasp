@@ -5,6 +5,7 @@ program tomlinterpreter
     USE Diagnostic_M
     USE DiagnosticVector_M
     USE TOMLNodeView_M
+    USE RealVector_M
     USE Utils_M
     implicit none
     call testInterpreter()
@@ -357,6 +358,7 @@ subroutine testNodeView()
     implicit none
     type(DefaultTOMLInterpreter) :: interp;
     type(TOMLNodeView) :: node, child, decl
+    type(RealVector) :: reals
     integer(C_INT) :: value
     real(C_DOUBLE) :: rvalue
     character(len=256) :: data
@@ -405,6 +407,25 @@ subroutine testNodeView()
     ! Re-use current node memory for examining 'key' node
     call node%child_at(node, 1_8)
 
+    ! test to_real_vector
+    call reals%initialize()
+    if (node%to_real_vector(reals, ok) /= 3) then 
+        print *, "to_real_vector failed to produce 3 entries!"
+        stop 1
+    end if
+    if (.not.ok) then
+        print *, "to_real_vector should have returned 'ok'"
+        stop 1
+    end if
+    if (reals%size() /= 3) then
+        print *, "reals%size should be 3, not ", reals%size()
+        stop 1
+    end if
+    if (reals%at(3) /= 3.14159_8) then
+        print *, "reals%at(3) should be 3.14159, not ", reals%at(3)
+        stop 1
+    end if 
+    call reals%destroy()
     ! Test name
     if (.not.node%is_named("key")) then
         print *, "Error! Node should be named 'key'!"
