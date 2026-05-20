@@ -8,6 +8,7 @@
 #include "waspcore/Interpreter.h"
 #include "waspcore/Iterator.h"
 #include "waspcore/decl.h"
+#include "waspfiller/FillerInterpreter.h"
 namespace wasp
 {
 /**
@@ -285,6 +286,16 @@ class WASP_PUBLIC TOMLNodeView
      * front and back).
      */
     std::string to_string(bool* ok = nullptr) const;
+
+    /**
+     * @brief to_vector convert the node's terminal data to given type
+     * This uses the FillerInterpreter to convert array data to the given vector
+     * @return number of vector writes that took place
+     * If an error occurs, the m_pool interpreter will have diagnostics appended
+     * and optional OK will be assigned false, if present
+     */
+    template<class T>
+    std::size_t to_vector(std::vector<T>& v, bool* ok);
 
     /**
      * @brief last_as_string acquires this node or last child's node as string

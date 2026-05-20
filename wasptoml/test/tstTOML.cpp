@@ -908,6 +908,13 @@ x=[3, 4,
     wasp::to_string_recursive(x, strdata, filter, last_line, last_col);
     
     ASSERT_EQ("3 4\n5 3r5\n", strdata.str());
+
+    std::vector<int> vec;
+    std::vector<int> expected_vec = {3,4,5, 5,5,5};
+    bool ok = true;
+    ASSERT_EQ(expected_vec.size(), x.to_vector(vec,&ok));
+    ASSERT_TRUE(ok);
+    ASSERT_EQ(expected_vec, vec);
 }
 
 TEST(TOMLInterpreter, val2provenance)
