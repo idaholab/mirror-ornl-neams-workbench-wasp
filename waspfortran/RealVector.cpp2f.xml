@@ -1,0 +1,18 @@
+<generate name="RealVector">
+    <include_system name="vector"/>
+    <type_define name="RealVector" type="std::vector&lt;double&gt;"/>
+    <class name="RealVector">
+        <method name="size" return_type="size_t"/>
+        <method name="resize">
+            <param name="size" type="int"/>
+        </method>
+        <method name="resize_wdefault" cname="resize">
+            <param name="size" type="int"/>
+            <param name="value" type="double"/>
+        </method>
+        <method name="empty" return_type="bool"/>
+        <method name="at" return_type="double">
+            <param name="index" type="int" offset="-1"/>
+        </method>
+    </class>
+</generate>
