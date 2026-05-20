@@ -868,6 +868,47 @@ x={a=3, b=4, c=5}
     EXPECT_EQ(17, x.last_column());
     EXPECT_TRUE(x.child_at(x.child_count()-1).is_terminator());
 }
+TEST(TOMLInterpreter, inline_array)
+{
+    std::stringstream input;
+    input << R"INPUT(
+x=[3, 4, 
+5, "3r5"
+]
+)INPUT";
+    std::stringstream        error;
+    DefaultTOMLInterpreter interpreter(error);
+    ASSERT_TRUE(interpreter.parse(input));
+    TOMLNodeView  root_view = interpreter.root();
+    ASSERT_FALSE(root_view.is_null());
+    ASSERT_TRUE(interpreter.generate_object());
+    std::stringstream actual_json;
+    interpreter.object()->pack_json(actual_json);
+    ASSERT_EQ("{\"x\":[3,4,5,\"3r5\"]}", actual_json.str());
+    
+    EXPECT_EQ(1, root_view.child_count_by_name("x"));
+    EXPECT_TRUE(TOMLNodeView(interpreter.root()) == root_view);
+    EXPECT_FALSE(root_view.is_leaf());
+    EXPECT_FALSE(root_view.is_declarator());
+    EXPECT_FALSE(root_view.is_terminator());
+    
+    auto x = root_view.first_child_by_name("x");
+    EXPECT_TRUE(x < root_view);
+    EXPECT_FALSE(root_view < x);
+    // (4) 3, 4, 5, 3r5
+    const auto& non_decorative_children = x.non_decorative_children();
+    EXPECT_EQ(4, non_decorative_children.size());   
+    EXPECT_EQ(4, x.non_decorative_children_count());
+    
+    std::stringstream strdata;
+    // toml arrays only have value nodes
+    std::vector<wasp::NODE> filter = {wasp::VALUE};
+    size_t last_line = x.line(); 
+    size_t last_col = x.column();
+    wasp::to_string_recursive(x, strdata, filter, last_line, last_col);
+    
+    ASSERT_EQ("3 4\n5 3r5\n", strdata.str());
+}
 
 TEST(TOMLInterpreter, val2provenance)
 {

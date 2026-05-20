@@ -228,6 +228,74 @@ static std::string to_string(T v, bool* ok = nullptr)
     return s.str();
 }
 
+template<class TAdapter>
+inline WASP_PUBLIC void to_string_recursive(const TAdapter& node, 
+                            std::ostream& out, 
+                            const std::vector<wasp::NODE>& ftype,
+                            size_t&       last_line,
+                            size_t&       last_column)
+{
+    size_t child_count = node.child_count();
+    
+    if (child_count == 0)  // fast check
+    {
+        if (node.is_leaf() == false)
+            return;
+        //
+        // determine distance from previous
+        //
+        size_t line = node.line();
+        wasp_check(line != size_t(-1));
+        size_t column = node.column();
+
+        wasp_check(column != size_t(-1));
+        wasp_check(column != 0);
+        size_t ldiff;
+        if (line >= last_line)
+            ldiff = line - last_line;
+        else
+            ldiff = 0;
+
+        size_t cdiff;
+        if (ldiff > 0)
+            cdiff = column - 1;
+        else if (column >= last_column)
+            cdiff = column - last_column;
+        else
+            cdiff = 1;
+
+        // write preceeding newlines
+        for (size_t i = 0; i < ldiff; i++)
+            out << std::endl;
+        //
+        if (cdiff > 0)
+            out << std::string(cdiff, ' ');
+        const std::string& data = node.data();
+        if (!(data.length() == 1 && data[0] == '\n'))
+        {
+            // only emit if in type filter
+            if (std::find(ftype.begin(), ftype.end(), node.type()) != ftype.end()) 
+                out << node.to_string();
+        }
+        
+        // is it a new line? emit
+        int newLinePrintedCount = 0;
+        if (!(data.length() == 1 && data[0] == '\n'))
+        {
+            newLinePrintedCount = std::count(data.begin(), data.end(), '\n');
+        }
+        last_line = line + newLinePrintedCount;
+        // todo - data could span newlines making column some remainder
+        last_column = column + data.size();
+        return;
+    }
+    for (auto node_itr = node.begin(); node_itr != node.end(); ++node_itr)
+    {
+        to_string_recursive(node_itr.get(), out, ftype, last_line, last_column);
+    }
+}
+
+
 /**
  * @brief to_xml walk the given node and emit xml elements into out
  * @param node the node to convert to xml
