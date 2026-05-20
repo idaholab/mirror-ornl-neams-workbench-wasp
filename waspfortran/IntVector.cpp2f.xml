@@ -1,0 +1,18 @@
+<generate name="IntVector">
+    <include_system name="vector"/>
+    <type_define name="IntVector" type="std::vector&lt;int&gt;"/>
+    <class name="IntVector">
+        <method name="size" return_type="size_t"/>
+        <method name="resize">
+            <param name="size" type="int"/>
+        </method>
+        <method name="resize_wdefault" cname="resize">
+            <param name="size" type="int"/>
+            <param name="value" type="int"/>
+        </method>
+        <method name="empty" return_type="bool"/>
+        <method name="at" return_type="int">
+            <param name="index" type="int" offset="-1"/>
+        </method>
+    </class>
+</generate>
